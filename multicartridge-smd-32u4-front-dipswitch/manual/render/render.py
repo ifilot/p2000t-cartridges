@@ -169,10 +169,10 @@ VIEWS = [
 # --------------------------------------------------------------------------
 # Pictograms: the cartridge with the props of props.py (a stylised P2000T, a
 # laptop, USB-C cables). Blender units are mm; the P2000T stands at the origin
-# with its front to -Y. SLOT 1 is at x -100, y -2; its pocket floor at z 50.
+# with its front to -Y.
 # --------------------------------------------------------------------------
-IN_SLOT = {"rotate": [["X", -90], ["Z", 180]], "at": [-100, -12, 106]}    # label to the front
-ABOVE_SLOT = {"rotate": [["X", -90], ["Z", 180]], "at": [-100, -12, 262]}
+IN_SLOT = {"slot1": 0}          # square to the deck, label to the front (props.slot1_matrix)
+ABOVE_SLOT = {"slot1": 150}
 FLAT_RIGHT = {"rotate": [["Z", 180]], "at": [490, 75, 20]}                 # USB-C facing the laptop
 COMPUTER_VIEW = (-0.62, -1.0, 0.85)
 PICTO_LINES = {"outline_mm": 0.2, "detail_mm": 0.09, "margin": 0.04}
@@ -193,15 +193,6 @@ PICTOGRAMS = [
         "direction": COMPUTER_VIEW, "up": TOP,
         "print_mm": 40, **PICTO_LINES,
     },
-    {   # the cartridge in SLOT 1 with a USB-C cable: never
-        "name": "picto-p2000t-usb",
-        "groups": ["top", "pcb", "bottom", "computer"],
-        "cartridge": IN_SLOT,
-        "cables": [{"via": [[-225, -14, 118], [-275, -30, 70], [-320, -60, 6], [-460, -110, 2]]}],
-        "crop_cables": True,
-        "direction": COMPUTER_VIEW, "up": TOP,
-        "print_mm": 40, **PICTO_LINES,
-    },
     {   # the cartridge above SLOT 1: insert or remove
         "name": "picto-insteken",
         "groups": ["top", "pcb", "bottom", "computer"],
@@ -209,7 +200,7 @@ PICTOGRAMS = [
         "direction": COMPUTER_VIEW, "up": TOP,
         "print_mm": 40, **PICTO_LINES,
         "anchors": {"cart": {"case": (0.0, -55.0, 10.0), "group": "bottom"},
-                    "slot": {"world": (-100.0, -2.0, 80.0)}},
+                    "slot": {"prop": "slot1_top"}},
     },
 ]
 VIEWS += PICTOGRAMS

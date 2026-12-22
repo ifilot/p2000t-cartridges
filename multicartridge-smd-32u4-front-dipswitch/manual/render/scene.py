@@ -339,7 +339,9 @@ def visible_points(objs):
 
 def placement(spec):
     """{"rotate": [[axis, degrees], ...], "at": [x, y, z]}: rotations applied in
-    order, then the translation."""
+    order, then the translation. Or {"slot1": lift}: in SLOT 1 of the P2000T."""
+    if spec and "slot1" in spec:     # in SLOT 1 of the P2000T, lifted by this many mm
+        return props.slot1_matrix(spec["slot1"])
     m = Matrix.Identity(4)
     for axis, degrees in (spec or {}).get("rotate", []):
         m = Matrix.Rotation(math.radians(degrees), 4, axis) @ m
@@ -402,6 +404,8 @@ def resolve_anchor(spec, refs, root, view):
         return Vector(p) + Vector(spec.get("nudge", (0, 0, 0)))
     if "world" in spec:
         return Vector(spec["world"])
+    if spec.get("prop") == "slot1_top":
+        return props.slot1_top()
     group = spec.get("group", "top")
     offset = Vector(view.get("explode", {}).get(group, (0, 0, 0)))
     return root @ (Vector(spec["case"]) + offset)

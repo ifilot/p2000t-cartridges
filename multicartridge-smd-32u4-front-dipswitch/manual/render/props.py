@@ -3,9 +3,9 @@ P2000T, a laptop and a USB-C plug with cable. Imported by scene.py.
 
 All sizes in mm, Blender coordinates: +Z up, the front of each object faces -Y.
 
-P2000T     x -200..200, y -170..170, z 0..80. The cartridge housing sits on
-           the left of the deck: SLOT 1 is the front pocket
-           (SLOT1_CENTRE, top at HOUSING_TOP), SLOT 2 the one behind it.
+P2000T     x -200..200, y -170..170, z 0..81: a steep wedge. The cartridge
+           housing stands square to the sloping deck, on its left: SLOT 1 is the
+           front pocket (slot1_matrix, slot1_top), SLOT 2 the one behind it.
 laptop     x 0..300, y 0..205, base 13 thick, lid tilted back; USB-C port in
            the right side wall at LAPTOP_PORT.
 plug       local frame: tip at the origin, cable leaving along +X.
@@ -16,15 +16,27 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
-DARK = 0.58     # P2000T body (black in reality)
+DARK = 0.58     # P2000T keyboard deck and housing (black in reality)
+BASE = 0.45     # P2000T base under the beige shell
 KEY = 1.0       # keys (beige in reality)
-HOUSING_TOP = 80.0
-SLOT_FLOOR = 50.0
-SLOT1_CENTRE = (-100.0, -2.0)      # x, y of the SLOT 1 pocket
 LAPTOP_PORT = (300.0, 55.0, 6.5)   # right side wall of the laptop base
-DECK_FRONT = (-168.0, 26.0)        # y, z of the front edge of the keyboard deck
-DECK_BACK = (70.0, 44.0)
-DECK_ANGLE = math.atan2(DECK_BACK[1] - DECK_FRONT[1], DECK_BACK[0] - DECK_FRONT[0])
+
+# P2000T side profile (y, z), from photos of the machine: a steep wedge, thin
+# at the front. The dark deck is a panel on top of the beige shell; behind it
+# the beige top cover, nearly level, with chamfered left and right ends.
+FRONT = (-170.0, 14.0)             # front top edge of the shell
+JUNCTION = (40.0, 76.0)            # back edge of the deck, front of the top cover
+COVER_TOP = 81.0
+GROOVES_FROM = 95.0                # the grooved part of the cover, to the back (170)
+CHAMFER = (36.0, 43.0)             # width, height of the end chamfers of the cover
+PLATE = 3.0                        # thickness of the dark deck panel
+DECK_ANGLE = math.atan2(JUNCTION[1] - FRONT[1], JUNCTION[0] - FRONT[0])
+DECK_LENGTH = math.hypot(JUNCTION[1] - FRONT[1], JUNCTION[0] - FRONT[0])
+# cartridge housing, in the deck frame (x across, u along the deck, n normal)
+HOUSING_U = (140.0, DECK_LENGTH - 2.0)
+HOUSING_H = 30.0                   # height above the deck panel
+SLOT1_U = 162.0                    # middle of the SLOT 1 pocket; SLOT 2 at +36
+SLOT_DEPTH = 72.0                  # connector end below the rim: the USB-C port is hidden
 
 
 class Builder:
@@ -59,11 +71,16 @@ class Builder:
         bm.free()
         return self._link(name, mesh, grey, shade, lines, matrix or Matrix.Identity(4), bevel)
 
-    def prism(self, name, profile, x0, x1, grey, shade=True, bevel=0.0):
-        """Extrude a (y, z) profile, counter-clockwise seen from +X, from x0 to x1."""
+    def prism(self, name, profile, x0, x1, grey, shade=True, bevel=0.0, axis="x"):
+        """Extrude a profile from x0 to x1: a (y, z) profile along X, or with
+        axis 'y' an (x, z) profile along Y."""
         bm = bmesh.new()
-        ring0 = [bm.verts.new((x0, y, z)) for y, z in profile]
-        ring1 = [bm.verts.new((x1, y, z)) for y, z in profile]
+        if axis == "x":
+            ring0 = [bm.verts.new((x0, y, z)) for y, z in profile]
+            ring1 = [bm.verts.new((x1, y, z)) for y, z in profile]
+        else:
+            ring0 = [bm.verts.new((x, x0, z)) for x, z in profile]
+            ring1 = [bm.verts.new((x, x1, z)) for x, z in profile]
         bm.faces.new(list(reversed(ring0)))
         bm.faces.new(ring1)
         n = len(profile)
@@ -102,43 +119,85 @@ class Builder:
 
 
 def deck_matrix():
-    """Frame on the sloping keyboard deck: x across, y along the deck from its
-    front edge, z normal to it."""
-    return (Matrix.Translation((0.0, DECK_FRONT[0], DECK_FRONT[1]))
-            @ Matrix.Rotation(DECK_ANGLE, 4, "X"))
+    """Frame on the deck panel: x across, u along the deck from its front edge,
+    n normal to it (n 0 is the top of the panel)."""
+    return (Matrix.Translation((0.0, FRONT[0], FRONT[1]))
+            @ Matrix.Rotation(DECK_ANGLE, 4, "X") @ Matrix.Translation((0, 0, PLATE)))
+
+
+def slot1_matrix(lift=0.0):
+    """Where the cartridge goes in SLOT 1, square to the deck, label to the
+    front: maps the cartridge in Blender frame (top +Z, edge connector +Y)."""
+    floor = HOUSING_H - SLOT_DEPTH
+    return (deck_matrix() @ Matrix.Translation((-100.0, SLOT1_U - 10.0, floor + 55.0 + lift))
+            @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Rotation(-math.pi / 2, 4, "X"))
+
+
+def slot1_top():
+    """Middle of the SLOT 1 opening, world."""
+    return deck_matrix() @ Vector((-100.0, SLOT1_U, HOUSING_H))
+
+
+def basis(origin, ex, ez):
+    """Matrix with local x along ex and local z along ez (both unit, at right angles)."""
+    ex, ez = Vector(ex).normalized(), Vector(ez).normalized()
+    ey = ez.cross(ex)
+    m = Matrix((ex, ey, ez)).transposed().to_4x4()
+    m.translation = origin
+    return m
 
 
 def build_p2000t(b, font):
-    b.boxes("plinth", [((-200, 200), (-170, 170), (0, 10))], 0.92)
-    b.prism("deck", [(-168, 10), (70, 10), (70, 44), (-168, 26)], -197, 197, DARK)
-    b.prism("rear", [(70, 10), (170, 10), (170, 80), (94, 80), (70, 58)], -200, 200, 1.0)
-    b.boxes("vents", [((-186, 186), (104 + 11 * k, 108 + 11 * k), (80, 80.8)) for k in range(6)],
-            1.0)
-    b.boxes("power", [((150, 164), (172 - 30, 172 - 20), (80, 84))], DARK)
-
-    # cartridge housing: two pockets, SLOT 1 in front
-    housing = b.boxes("housing", [((-165, -35), (-25, 68), (30, HOUSING_TOP))], DARK, bevel=1.2)
-    sx, sy = SLOT1_CENTRE
-    b.subtract(housing, [((sx - 52, sx + 52), (sy - 13, sy + 13), (SLOT_FLOOR, HOUSING_TOP + 5)),
-                         ((sx - 52, sx + 52), (sy + 25, sy + 51), (SLOT_FLOOR, HOUSING_TOP + 5))])
-    b.text("label", "P2000T", font, 14,
-           Matrix.Translation((-100, -25.3, 47)) @ Matrix.Rotation(math.pi / 2, 4, "X"), 0.97)
-    for number, y in (("1", sy), ("2", sy + 38)):
-        b.text(f"slot{number}", number, font, 11, Matrix.Translation((-41.5, y, HOUSING_TOP + 0.1)),
-               0.97)
+    b.boxes("base", [((-195, 195), (-166, 166), (0, 6))], BASE)
+    # the beige shell: wedge under the deck, top cover behind it
+    b.prism("shell", [(FRONT[0], 6), (JUNCTION[0], 6), JUNCTION, FRONT], -200, 200, 1.0)
+    b.boxes("band", [((-200, 200), (JUNCTION[0], GROOVES_FROM), (6, COVER_TOP))], 1.0)
+    w, h = CHAMFER
+    b.prism("cover", [(-200, 6), (200, 6), (200, COVER_TOP - h), (200 - w, COVER_TOP),
+                      (-200 + w, COVER_TOP), (-200, COVER_TOP - h)],
+            GROOVES_FROM, 170, 1.0, axis="y")
+    # grooves across the top and down both chamfers
+    grooves = [GROOVES_FROM + 8 + 10 * k for k in range(7)]
+    b.boxes("grooves_top", [((-200 + w, 200 - w), (y, y + 4), (COVER_TOP, COVER_TOP + 0.8))
+                            for y in grooves], 1.0)
+    length = math.hypot(w, h)
+    for side in (1, -1):
+        up = Vector((-side * w, 0, h)).normalized()          # up the chamfer
+        normal = up.cross(Vector((0, 1, 0)))                 # local z, with local y = +Y
+        out = 0.8 if normal.x * side > 0 else -0.8           # ridges on the outside
+        m = basis(Vector((side * 200, 0, COVER_TOP - h)), up, normal)
+        b.boxes(f"grooves_side{side}", [((0, length), (y, y + 4), (min(0, out), max(0, out)))
+                                        for y in grooves], 1.0, matrix=m)
+    b.boxes("power", [((120, 134), (150, 160), (COVER_TOP, COVER_TOP + 4))], DARK)
 
     deck = deck_matrix()
+    b.boxes("panel", [((-199, 199), (1, DECK_LENGTH - 0.5), (-PLATE, 0))], DARK, matrix=deck)
+
+    # cartridge housing, square to the deck: SLOT 1 in front, SLOT 2 behind it
+    u0, u1 = HOUSING_U
+    housing = b.boxes("housing", [((-165, -35), (u0, u1), (-2, HOUSING_H))], DARK, matrix=deck,
+                      bevel=1.2)
+    b.subtract(housing, [((-152, -48), (u - 12, u + 12), (0.5, HOUSING_H + 5))
+                         for u in (SLOT1_U, SLOT1_U + 36)])
+    housing.modifiers["cut"].object.matrix_basis = deck
+    b.text("label", "P2000T", font, 13,
+           deck @ Matrix.Translation((-100, u0 - 0.3, HOUSING_H / 2)) @ Matrix.Rotation(math.pi / 2, 4, "X"),
+           0.97)
+    for number, u in (("1", SLOT1_U), ("2", SLOT1_U + 36)):
+        b.text(f"slot{number}", number, font, 11,
+               deck @ Matrix.Translation((-41.5, u, HOUSING_H + 0.1)), 0.97)
+
     # cassette drive
-    b.boxes("cassette", [((-15, 180), (146, 234), (0, 3))], DARK, matrix=deck)
-    b.boxes("cassette_window", [((5, 165), (151, 172), (3, 3.8))], 0.88, matrix=deck)
-    b.boxes("cassette_door", [((95, 165), (184, 228), (3, 4.5)), ((30, 46), (200, 212), (3, 7))],
-            DARK, matrix=deck)
+    b.boxes("cassette", [((-15, 180), (u0, u1), (0, 3))], DARK, matrix=deck)
+    b.boxes("cassette_window", [((5, 165), (u0 + 5, u0 + 24), (3, 3.8))], 0.88, matrix=deck)
+    b.boxes("cassette_door", [((95, 165), (u0 + 32, u1 - 6), (3, 4.5)),
+                              ((30, 46), (u0 + 45, u0 + 57), (3, 7))], DARK, matrix=deck)
     # keyboard: four rows of fourteen, a row with the space bar, a numeric pad
     pitch, size, keys = 19.0, 15.0, []
 
     def key(col, row, width=1):
         x0 = -178 + col * pitch
-        y0 = 16 + row * pitch
+        y0 = 12 + row * pitch
         keys.append(((x0, x0 + size + (width - 1) * pitch), (y0, y0 + size), (0, 6)))
 
     for row in range(1, 5):
@@ -148,7 +207,7 @@ def build_p2000t(b, font):
     for row in range(5):
         for col in range(3):
             x0 = 108 + col * pitch
-            y0 = 16 + row * pitch
+            y0 = 12 + row * pitch
             keys.append(((x0, x0 + size), (y0, y0 + size), (0, 6)))
     b.boxes("keys", keys, KEY, matrix=deck, bevel=1.5)
 
