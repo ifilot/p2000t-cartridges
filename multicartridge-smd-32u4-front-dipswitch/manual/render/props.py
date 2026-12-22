@@ -3,8 +3,8 @@ P2000T, a laptop and a USB-C plug with cable. Imported by scene.py.
 
 All sizes in mm, Blender coordinates: +Z up, the front of each object faces -Y.
 
-P2000T     x -200..200, y -170..170, z 0..81: a steep wedge. The cartridge
-           housing stands square to the sloping deck, on its left: SLOT 1 is the
+P2000T     x -200..200, y -170..170, z 0..85: a steep wedge. The cartridge
+           housing stands upright on the sloping deck, on its left: SLOT 1 is the
            front pocket (slot1_matrix, slot1_top), SLOT 2 the one behind it.
 laptop     x 0..300, y 0..205, base 13 thick, lid tilted back; USB-C port in
            the right side wall at LAPTOP_PORT.
@@ -28,18 +28,30 @@ LAPTOP_PORT = (300.0, 55.0, 6.5)   # right side wall of the laptop base
 # walls. The back face is vertical: a beige lip over a dark recess with the
 # connectors, between beige legs.
 FRONT = (-170.0, 14.0)             # front top edge of the shell
-JUNCTION = (65.0, 76.0)            # back edge of the deck, front of the top cover
+JUNCTION = (25.0, 76.0)            # back edge of the deck, front of the top cover:
+                                   # the cover is some 42% of the depth (side view)
 COVER_TOP = 81.0
-LOUVERS = [112.0 + 7.0 * k for k in range(8)]   # y of the louver slots in the top
+LOUVERS = [97.0 + 8.5 * k for k in range(8)]    # y of the louver slots in the top
 BACK_PANEL = (163.0, 8.0, 52.0)    # y of the recessed back panel, its z range
 PLATE = 3.0                        # thickness of the dark deck panel
 DECK_ANGLE = math.atan2(JUNCTION[1] - FRONT[1], JUNCTION[0] - FRONT[0])
 DECK_LENGTH = math.hypot(JUNCTION[1] - FRONT[1], JUNCTION[0] - FRONT[0])
-# cartridge housing, in the deck frame (x across, u along the deck, n normal)
-HOUSING_U = (DECK_LENGTH - 77.0, DECK_LENGTH - 2.0)
-HOUSING_H = 30.0                   # height above the deck panel
-SLOT1_U = HOUSING_U[0] + 22.0      # middle of the SLOT 1 pocket; SLOT 2 at +36
+# cartridge housing: upright on the sloping deck, vertical walls and slots,
+# a level top. Cartridges go in vertically.
+HOUSING_Y = (JUNCTION[0] - 73.0, JUNCTION[0] - 1.0)
+HOUSING_TOP = COVER_TOP + 4.0
+SLOT1_Y = HOUSING_Y[0] + 22.0      # middle of the SLOT 1 pocket; SLOT 2 at +36
 SLOT_DEPTH = 72.0                  # connector end below the rim: the USB-C port is hidden
+
+
+def deck_u(y):
+    """Distance along the deck from its front edge, at world y."""
+    return (y - FRONT[0]) / math.cos(DECK_ANGLE)
+
+
+def deck_z(y):
+    """Height of the top of the deck panel at world y."""
+    return FRONT[1] + PLATE / math.cos(DECK_ANGLE) + (y - FRONT[0]) * math.tan(DECK_ANGLE)
 
 
 class Builder:
@@ -129,16 +141,16 @@ def deck_matrix():
 
 
 def slot1_matrix(lift=0.0):
-    """Where the cartridge goes in SLOT 1, square to the deck, label to the
-    front: maps the cartridge in Blender frame (top +Z, edge connector +Y)."""
-    floor = HOUSING_H - SLOT_DEPTH
-    return (deck_matrix() @ Matrix.Translation((-100.0, SLOT1_U - 10.0, floor + 55.0 + lift))
+    """Where the cartridge goes in SLOT 1, upright, label to the front: maps the
+    cartridge in Blender frame (top +Z, edge connector +Y)."""
+    floor = HOUSING_TOP - SLOT_DEPTH
+    return (Matrix.Translation((-100.0, SLOT1_Y - 10.0, floor + 55.0 + lift))
             @ Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Rotation(-math.pi / 2, 4, "X"))
 
 
 def slot1_top():
     """Middle of the SLOT 1 opening, world."""
-    return deck_matrix() @ Vector((-100.0, SLOT1_U, HOUSING_H))
+    return Vector((-100.0, SLOT1_Y, HOUSING_TOP))
 
 
 def basis(origin, ex, ez):
@@ -169,21 +181,21 @@ def build_p2000t(b, font):
     deck = deck_matrix()
     b.boxes("panel", [((-199, 199), (1, DECK_LENGTH - 0.5), (-PLATE, 0))], DARK, matrix=deck)
 
-    # cartridge housing, square to the deck: SLOT 1 in front, SLOT 2 behind it
-    u0, u1 = HOUSING_U
-    housing = b.boxes("housing", [((-165, -35), (u0, u1), (-2, HOUSING_H))], DARK, matrix=deck,
+    # cartridge housing, upright: SLOT 1 in front, SLOT 2 behind it
+    y0, y1 = HOUSING_Y
+    housing = b.boxes("housing", [((-165, -35), (y0, y1), (deck_z(y0) - 30, HOUSING_TOP))], DARK,
                       bevel=1.2)
-    b.subtract(housing, [((-152, -48), (u - 12, u + 12), (0.5, HOUSING_H + 5))
-                         for u in (SLOT1_U, SLOT1_U + 36)])
-    housing.modifiers["cut"].object.matrix_basis = deck
+    b.subtract(housing, [((-152, -48), (y - 12, y + 12), (HOUSING_TOP - 28, HOUSING_TOP + 5))
+                         for y in (SLOT1_Y, SLOT1_Y + 36)])
     b.text("label", "P2000T", font, 13,
-           deck @ Matrix.Translation((-100, u0 - 0.3, HOUSING_H / 2)) @ Matrix.Rotation(math.pi / 2, 4, "X"),
-           0.97)
-    for number, u in (("1", SLOT1_U), ("2", SLOT1_U + 36)):
-        b.text(f"slot{number}", number, font, 11,
-               deck @ Matrix.Translation((-41.5, u, HOUSING_H + 0.1)), 0.97)
+           Matrix.Translation((-100, y0 - 0.3, (deck_z(y0) + HOUSING_TOP) / 2))
+           @ Matrix.Rotation(math.pi / 2, 4, "X"), 0.97)
+    for number, y in (("1", SLOT1_Y), ("2", SLOT1_Y + 36)):
+        b.text(f"slot{number}", number, font, 11, Matrix.Translation((-41.5, y, HOUSING_TOP + 0.1)),
+               0.97)
 
-    # cassette drive
+    # cassette drive, on the deck beside the housing
+    u0, u1 = deck_u(y0), deck_u(y1)
     b.boxes("cassette", [((-15, 180), (u0, u1), (0, 3))], DARK, matrix=deck)
     b.boxes("cassette_window", [((5, 165), (u0 + 5, u0 + 24), (3, 3.8))], 0.88, matrix=deck)
     b.boxes("cassette_door", [((95, 165), (u0 + 32, u1 - 6), (3, 4.5)),
