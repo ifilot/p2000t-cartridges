@@ -21,21 +21,24 @@ BASE = 0.45     # P2000T base under the beige shell
 KEY = 1.0       # keys (beige in reality)
 LAPTOP_PORT = (300.0, 55.0, 6.5)   # right side wall of the laptop base
 
-# P2000T side profile (y, z), from photos of the machine: a steep wedge, thin
-# at the front. The dark deck is a panel on top of the beige shell; behind it
-# the beige top cover, nearly level, with chamfered left and right ends.
+# P2000T side profile (y, z), from photos and a video of the machine: a steep
+# wedge, thin at the front. The dark deck is a panel on top of the beige shell.
+# Behind it the beige top cover: a flat, level block. Its top has a smooth strip
+# and then louvers across the full width, which come out as slots in both end
+# walls. The back face is vertical: a beige lip over a dark recess with the
+# connectors, between beige legs.
 FRONT = (-170.0, 14.0)             # front top edge of the shell
-JUNCTION = (40.0, 76.0)            # back edge of the deck, front of the top cover
+JUNCTION = (65.0, 76.0)            # back edge of the deck, front of the top cover
 COVER_TOP = 81.0
-GROOVES_FROM = 95.0                # the grooved part of the cover, to the back (170)
-CHAMFER = (36.0, 43.0)             # width, height of the end chamfers of the cover
+LOUVERS = [112.0 + 7.0 * k for k in range(8)]   # y of the louver slots in the top
+BACK_PANEL = (163.0, 8.0, 52.0)    # y of the recessed back panel, its z range
 PLATE = 3.0                        # thickness of the dark deck panel
 DECK_ANGLE = math.atan2(JUNCTION[1] - FRONT[1], JUNCTION[0] - FRONT[0])
 DECK_LENGTH = math.hypot(JUNCTION[1] - FRONT[1], JUNCTION[0] - FRONT[0])
 # cartridge housing, in the deck frame (x across, u along the deck, n normal)
-HOUSING_U = (140.0, DECK_LENGTH - 2.0)
+HOUSING_U = (DECK_LENGTH - 77.0, DECK_LENGTH - 2.0)
 HOUSING_H = 30.0                   # height above the deck panel
-SLOT1_U = 162.0                    # middle of the SLOT 1 pocket; SLOT 2 at +36
+SLOT1_U = HOUSING_U[0] + 22.0      # middle of the SLOT 1 pocket; SLOT 2 at +36
 SLOT_DEPTH = 72.0                  # connector end below the rim: the USB-C port is hidden
 
 
@@ -151,24 +154,17 @@ def build_p2000t(b, font):
     b.boxes("base", [((-195, 195), (-166, 166), (0, 6))], BASE)
     # the beige shell: wedge under the deck, top cover behind it
     b.prism("shell", [(FRONT[0], 6), (JUNCTION[0], 6), JUNCTION, FRONT], -200, 200, 1.0)
-    b.boxes("band", [((-200, 200), (JUNCTION[0], GROOVES_FROM), (6, COVER_TOP))], 1.0)
-    w, h = CHAMFER
-    b.prism("cover", [(-200, 6), (200, 6), (200, COVER_TOP - h), (200 - w, COVER_TOP),
-                      (-200 + w, COVER_TOP), (-200, COVER_TOP - h)],
-            GROOVES_FROM, 170, 1.0, axis="y")
-    # grooves across the top and down both chamfers
-    grooves = [GROOVES_FROM + 8 + 10 * k for k in range(7)]
-    b.boxes("grooves_top", [((-200 + w, 200 - w), (y, y + 4), (COVER_TOP, COVER_TOP + 0.8))
-                            for y in grooves], 1.0)
-    length = math.hypot(w, h)
-    for side in (1, -1):
-        up = Vector((-side * w, 0, h)).normalized()          # up the chamfer
-        normal = up.cross(Vector((0, 1, 0)))                 # local z, with local y = +Y
-        out = 0.8 if normal.x * side > 0 else -0.8           # ridges on the outside
-        m = basis(Vector((side * 200, 0, COVER_TOP - h)), up, normal)
-        b.boxes(f"grooves_side{side}", [((0, length), (y, y + 4), (min(0, out), max(0, out)))
-                                        for y in grooves], 1.0, matrix=m)
-    b.boxes("power", [((120, 134), (150, 160), (COVER_TOP, COVER_TOP + 4))], DARK)
+    cover = b.boxes("cover", [((-200, 200), (JUNCTION[0], 170), (6, COVER_TOP))], 1.0)
+    yp, z0, z1 = BACK_PANEL
+    b.subtract(cover, [((-165, 165), (yp, 175), (z0, z1))])
+    b.boxes("back_panel", [((-165, 165), (yp - 0.5, yp + 0.3), (z0, z1))], BASE)
+    b.boxes("connectors", [((-130, -95), (yp, yp + 3), (18, 30)), ((-20, 30), (yp, yp + 3), (16, 25)),
+                           ((80, 110), (yp, yp + 3), (18, 30))], DARK)
+    # louvers: dark slots across the top, ending in slots in both end walls
+    b.boxes("louvers", [((-197, 197), (y, y + 3), (COVER_TOP, COVER_TOP + 0.3)) for y in LOUVERS]
+            + [((x0, x0 + 0.3), (y, y + 3), (COVER_TOP - 24, COVER_TOP - 3))
+               for y in LOUVERS for x0 in (-200.3, 200.0)], 0.40, shade=False)
+    b.boxes("power", [((128, 146), (128, 146), (COVER_TOP, COVER_TOP + 3))], DARK)
 
     deck = deck_matrix()
     b.boxes("panel", [((-199, 199), (1, DECK_LENGTH - 0.5), (-PLATE, 0))], DARK, matrix=deck)
