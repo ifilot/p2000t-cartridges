@@ -1,0 +1,84 @@
+\section{Gebruik in de \pc}
+\label{sec:gebruik}
+
+\subsection{Een bank kiezen}
+\label{sec:dip}
+
+De vier schakelaars van de DIP-schakelaar vormen samen het nummer van de bank,
+als binair getal. Houd de cartridge met het opschrift naar u toe en de
+randconnector naar beneden, zoals in \cref{fig:dipstand}:
+\begin{itemize}
+  \item schakelaar \textbf{1} zit links, schakelaar \textbf{4} rechts;
+  \item een schakelaar staat \textbf{ON} als het schuifje \textbf{omhoog} staat,
+        naar de greep toe. Op het schakelblokje staat ook ON gedrukt.
+\end{itemize}
+Schakelaar 1 telt voor 8, schakelaar 2 voor 4, schakelaar 3 voor 2 en
+schakelaar 4 voor 1. Tel de waarden van de schakelaars die op ON staan op:
+dat is het nummer van de bank. Alles uit is bank 0, alles aan is bank 15.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \node[inner sep=0pt] (d) {\dip[2.4]{0101}};
+  \begin{scope}[x=1mm, y=1mm, shift={(d.south west)}]
+    \draw[pijl, line width=1pt] (-3,8) -- (-3,19) node[midway, left=1mm,
+      font=\sffamily\scriptsize, align=right] {ON};
+    \foreach \i/\w in {1/8, 2/4, 3/2, 4/1}
+      \node[font=\sffamily\bfseries\scriptsize] at (2.4*3.6*\i-2.4*0.5, -3) {\w};
+    \node[font=\sffamily\scriptsize, anchor=east] at (2, -3) {telt voor};
+  \end{scope}
+\end{tikzpicture}
+\caption{Bank 5: schakelaar 2 (4) en 4 (1) staan op ON; $4 + 1 = 5$.}
+\label{fig:dipstand}
+\end{figure}
+
+\begin{figure}[h]
+\centering\small
+\setlength{\tabcolsep}{1.2mm}
+\renewcommand{\arraystretch}{1.1}
+\newcommand\bank[2]{\begin{tabular}{@{}c@{}}\textbf{Bank #1}\\[-0.3mm]\dip[1.05]{#2}\end{tabular}}
+\begin{tabular}{@{}cccc@{}}
+\bank{0}{0000}  & \bank{1}{0001}  & \bank{2}{0010}  & \bank{3}{0011}  \\[1.5mm]
+\bank{4}{0100}  & \bank{5}{0101}  & \bank{6}{0110}  & \bank{7}{0111}  \\[1.5mm]
+\bank{8}{1000}  & \bank{9}{1001}  & \bank{10}{1010} & \bank{11}{1011} \\[1.5mm]
+\bank{12}{1100} & \bank{13}{1101} & \bank{14}{1110} & \bank{15}{1111} \\
+\end{tabular}
+\caption{De zestien banken. Zwart is de stand van het schuifje; schakelaar 1
+links, ON boven. Studio toont dezelfde afbeelding bij de gekozen bank.}
+\label{fig:banken}
+\end{figure}
+
+\begin{tip}
+Zet de schuifjes om met de punt van een pen of een klein schroevendraaiertje.
+\end{tip}
+
+\subsection{Opstarten}
+\begin{stappen}
+  \item Zet de computer uit en maak de USB-C-kabel los van de cartridge.
+  \item Zet de DIP-schakelaar op de bank met het programma
+        (\cref{fig:banken}).
+  \item Steek de cartridge met de randconnector naar beneden en het
+        \textbf{opschrift naar voren} (naar u toe) in \sleuf{1}, net zoals een
+        originele \pc-cartridge. Duw hem recht en zonder kracht helemaal aan.
+  \item Zet de computer aan. Het programma in de gekozen bank start.
+\end{stappen}
+
+Heeft het programma extra's nodig, zoals een cassette, een diskettestation of
+een cartridge in \sleuf{2}, volg dan de handleiding van dat programma.
+
+\subsection{Een andere bank kiezen}
+Zet de computer uit, zet de DIP-schakelaar om en zet de computer weer aan.
+Het kiezen van een bank in Studio verandert niets aan de schakelaars: Studio
+bepaalt alleen in welke bank er via USB gelezen of geschreven wordt.
+
+\subsection{Softresetknop}
+\label{sec:softreset}
+Achter het gaatje naast het opschrift zit de softresetknop
+(\cref{fig:cartridge}, nummer~2). Druk hem kort in met een pen of een
+rechtgebogen paperclip.
+
+Een druk op de knop geeft één korte puls op de \emph{NMI}-lijn van de \pc{}:
+de lijn wordt ongeveer 3\,ms laag gemaakt. NMI staat voor \emph{non-maskable
+interrupt}, een onderbreking die de processor niet kan negeren. Daarna geeft
+de knop ruim een seconde geen nieuwe puls, zodat één druk altijd één puls
+geeft, ook als het contact stuitert.

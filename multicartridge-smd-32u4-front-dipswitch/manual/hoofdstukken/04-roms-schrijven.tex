@@ -1,0 +1,111 @@
+\section{ROM's op de cartridge zetten}
+\label{sec:roms}
+
+De cartridge heeft zestien \emph{banken}: genummerde plaatsen van 16\,KiB, elk
+voor één ROM. U vult de banken met \textbf{P2000T Cartridge Studio}, een
+programma voor Windows. Een ROM is een bestand met het programma van één
+cartridge, meestal met de extensie \bestand{.bin} of \bestand{.rom}.
+
+\subsection{Studio installeren}
+Download Studio van de GitHub-pagina van het project:
+\begin{center}\small
+\texttt{github.com/ifilot/p2000t-cartridge-studio}\\
+\emph{Releases} $\rightarrow$ \bestand{…-windows-x64-setup.exe}
+\end{center}
+Voer het installatieprogramma uit. Wilt u niets installeren, gebruik dan de
+\emph{portable} ZIP: pak het hele archief uit en start
+\bestand{p2000t-cartridge-studio.exe} uit die map. Studio gebruikt de
+USB-stuurprogramma's die al in Windows zitten; u hoeft niets extra's te
+installeren.
+
+\subsection{Verbinding maken}
+\label{sec:verbinden}
+
+\begin{figure}[h]
+\centering
+\begin{tekening}{0.93\columnwidth}{studio}
+  \coordinate (com) at (0.962,0.859);
+  \coordinate (rom) at (0.962,0.719);
+  \coordinate (id) at (0.962,0.606);
+  \coordinate (bank) at (0.858,0.473);
+  \coordinate (write) at (0.962,0.386);
+  \coordinate (backup) at (0.962,0.262);
+  \aanwijzing{com}{1}{(1.05,0.859)}
+  \aanwijzing{rom}{4}{(1.05,0.719)}
+  \aanwijzing{id}{2}{(1.05,0.606)}
+  \aanwijzing{bank}{5}{(1.05,0.473)}
+  \aanwijzing{write}{6}{(1.05,0.386)}
+  \aanwijzing{backup}{3}{(1.05,0.262)}
+\end{tekening}
+\caption{P2000T Cartridge Studio (versie 0.2.5). Links de inhoud van een bank,
+rechts de bediening. De nummers horen bij de stappen hieronder.}
+\label{fig:studio}
+\end{figure}
+
+\begin{stappen}
+  \item Zorg dat de cartridge \textbf{niet} in de computer zit. Sluit hem met
+        de USB-C-kabel aan op de pc en start Studio.
+  \item Klik op \knop{Scan}, kies bij \emph{COM port} de poort van de
+        cartridge en klik op \knop{Connect} \legendanummer{1}. Bij
+        \emph{Board} verschijnt de firmwareversie.
+  \item Klik onder \emph{Device and firmware} op \knop{Identify SST39SF020}
+        \legendanummer{2}. Studio moet de chip herkennen als
+        \textbf{SST39SF020}. Zonder deze stap kunt u niet schrijven.
+\end{stappen}
+
+\begin{tip}
+Verschijnt er geen COM-poort? Gebruik een USB-C-kabel die data overbrengt,
+wacht na het aansluiten een paar seconden en klik opnieuw op \knop{Scan}.
+\end{tip}
+
+\subsection{Eerst een reservekopie}
+\label{sec:reservekopie}
+Klik op \knop{Read complete flash to file…} \legendanummer{3} en sla de hele
+inhoud op: alle zestien banken in één bestand van 256\,KiB. Met
+\knop{Flash complete 256 KiB image…} zet u zo'n bestand later in één keer
+terug.
+
+\subsection{Een ROM in een bank zetten}
+\begin{stappen}
+  \item Kies een ROM. Met \knop{Choose a curated ROM} \legendanummer{4} kiest u
+        uit de meegeleverde ROM's (onder andere Philips Disk BASIC 24K, MCPM en
+        UCSD Pascal voor de P2000M). Een eigen bestand opent u met
+        \textbf{File} $\rightarrow$ \textbf{Open}, of sleep het naar het venster.
+  \item Kies onder \emph{Bank operations} bij \emph{Selected bank} de bank
+        \legendanummer{5}. Studio toont het nummer én de stand van de
+        DIP-schakelaar die bij deze bank hoort. Schrijf ze op.
+  \item Klik op \knop{Write loaded 16 KiB ROM to bank} \legendanummer{6} en
+        bevestig. Alleen de gekozen bank wordt gewist en opnieuw geschreven.
+  \item Wacht tot Studio klaar is met schrijven \emph{en} controleren
+        (de voortgangsbalk staat op 100\,\%). Trek daarna pas de kabel los.
+\end{stappen}
+
+Een ROM-bestand mag hoogstens 16\,KiB (16\,384 bytes) groot zijn. Is het
+kleiner, dan vult Studio de rest van de bank aan met nullen.
+
+\subsection{Alle bewerkingen}
+
+\begin{center}\small
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\bfseries}p{30mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Knop & \textbf{Wat het doet} \\
+\midrule
+Read selected bank & leest de gekozen bank; bewaren met \textbf{File}
+  $\rightarrow$ \textbf{Save} (16\,KiB) \\
+Write loaded 16\,KiB ROM to bank & wist, schrijft en controleert alleen
+  de gekozen bank \\
+Erase selected bank & wist alleen de gekozen bank \\
+Read complete flash to file… & bewaart alle banken in één bestand
+  (256\,KiB) \\
+Flash complete 256\,KiB image… & vervangt álle banken en controleert
+  het resultaat; het bestand moet precies 262\,144 bytes zijn \\
+Erase complete flash & wist alle zestien banken \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{letop}
+Schrijven en wissen kunnen niet ongedaan worden gemaakt. Wordt een
+bewerking onderbroken, dan kan de bank half beschreven zijn: maak verbinding
+en voer de bewerking opnieuw uit.
+\end{letop}

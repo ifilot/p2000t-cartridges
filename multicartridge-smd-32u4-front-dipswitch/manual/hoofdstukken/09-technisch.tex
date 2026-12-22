@@ -1,0 +1,70 @@
+\section{Technische gegevens}
+\label{sec:technisch}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\columnwidth}{@{}>{\bfseries\raggedright}p{27mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Computer      & Philips \pc{} en P2000M, \sleuf{1} \\
+Geheugen      & SST39SF020, 256\,KiB flash (U2), in een PLCC-32-voet \\
+Banken        & 16 \texttimes{} 16\,KiB; keuze met DIP-schakelaar SW1 \\
+Microcontroller & ATmega32U4 (U3), 16\,MHz \\
+USB           & USB-C, USB~2.0 full speed; virtuele COM-poort met het
+                standaard Windows-stuurprogramma \\
+USB-ID        & 03EB:2044 (firmware), 03EB:204A (bootloader) \\
+Voeding       & 5\,V uit \sleuf{1} of uit USB-C, automatisch gekozen (U11) \\
+Softreset     & NMI laag gedurende ongeveer 3\,ms; minstens 1,3\,s tussen
+                twee pulsen (U9) \\
+Programmeren  & eerste keer via ISP (J3, USBasp); daarna via USB met de
+                bootloader (AVR109) \\
+Behuizing     & 94 \texttimes{} 111 \texttimes{} 20\,mm, 3D-geprint, vier
+                M3-schroeven met inzetstukken \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Banken en adressen}
+De DIP-schakelaar levert de vier hoogste adresbits van het flashgeheugen:
+schakelaar~1 is A17, schakelaar~4 is A14; ON is 1. De computer ziet de
+gekozen bank in het adresgebied van \sleuf{1}, \texttt{0x1000}--\texttt{0x4FFF}.
+
+In een bestand van de hele cartridge (256\,KiB) begint bank~$n$ op
+$n \times \texttt{0x4000}$: bank~0 op \texttt{0x00000}, bank~5 op
+\texttt{0x14000}, bank~15 op \texttt{0x3C000}.
+
+\subsection{Hoe werkt de cartridge?}
+\label{sec:werking}
+
+\subsubsection{In de computer}
+De cartridge krijgt 5\,V uit \sleuf{1}. De computer leest het
+flashgeheugen via de adres- en datalijnen van de sleuf; de DIP-schakelaar
+kiest de bank. Logica (U1, U10) zet de chipselectsignalen van de computer om
+in de stuursignalen van het flashgeheugen. De microcontroller blijft dan van
+de bus af.
+
+\subsubsection{Aan USB}
+Zonder computer komt de voeding uit USB-C, via zekering F1 en filter FB1.
+Voedingsschakelaar U11 kiest de bron en meldt welke dat is. Op USB-voeding
+schakelen de multiplexers U4 en U5, samen met U10, de hoogste adreslijnen en
+de stuurlijnen van het flashgeheugen naar de microcontroller. Die zet een adres van 18 bits
+klaar in de drie latches U7 (A0--A7), U8 (A8--A15) en U6 (A16--A17), en leest
+of schrijft dan via de databus één byte. U12 beschermt de USB-lijnen tegen
+statische ontlading.
+
+\subsubsection{Softresetknop}
+SW2 start de eerste monostabiele multivibrator van U9 (74HC123). Die maakt de
+NMI-lijn van \sleuf{1} ongeveer 3\,ms laag (gemeten; 10\,k$\Omega$ met
+1\,\textmu F). De tweede helft (47\,k$\Omega$ met 100\,\textmu F) blokkeert
+daarna nieuwe pulsen: op de oscilloscoop zit er minstens 1,36\,s tussen twee
+pulsen. Zo geeft een stuiterend contact maar één puls.
+
+\subsection{Meer informatie}
+\begin{itemize}
+  \item Schema, printplaat en behuizing:\\
+        \texttt{github.com/ifilot/p2000t-cartridges}
+  \item P2000T Cartridge Studio en firmware:\\
+        \texttt{github.com/ifilot/p2000t-cartridge-studio}
+  \item Kant-en-klare ROM-verzamelingen:\\
+        \texttt{github.com/ifilot/p2000t-rompacks}
+  \item Over de \pc: \texttt{www.philips-p2000t.nl}
+\end{itemize}

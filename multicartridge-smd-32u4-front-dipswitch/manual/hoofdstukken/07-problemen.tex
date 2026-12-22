@@ -1,0 +1,37 @@
+\section{Problemen oplossen}
+\label{sec:problemen}
+
+\newcommand\probleem[1]{\needspace{4\baselineskip}\subsubsection*{#1}}
+
+\probleem{De cartridge verschijnt niet in Studio}
+Controleer of de USB-C-kabel data overbrengt; veel laadkabels doen dat niet.
+Wacht na het aansluiten een paar seconden en klik opnieuw op \knop{Scan}.
+Een nieuw gebouwde cartridge heeft eerst een bootloader nodig
+(\cref{sec:bootloader}).
+
+\probleem{Studio meldt dat de firmware niet past}
+Werk de firmware bij (\cref{sec:firmware}) of gebruik een versie van Studio
+die bij de firmware past.
+
+\probleem{Studio weigert een ROM-bestand}
+Een bank-ROM mag hoogstens 16\,KiB zijn. Een bestand van precies 256\,KiB is
+een complete cartridge: gebruik daarvoor
+\knop{Flash complete 256 KiB image…}.
+
+\probleem{De computer start een ander programma dan verwacht}
+Controleer of de DIP-schakelaar op de bank staat waarin u de ROM heeft gezet
+(\cref{fig:banken}), en of de ROM geschikt is voor uw computer (\pc{} of
+P2000M).
+
+\probleem{De computer start niet of het scherm blijft leeg}
+Zet de computer uit, neem de cartridge uit en steek hem opnieuw recht in
+\sleuf{1}. Controleer met Studio of de gekozen bank niet leeg is: een gewiste
+bank bevat geen programma.
+
+\probleem{Een bewerking in Studio mislukt}
+Houd de cartridge buiten de computer, maak opnieuw verbinding en probeer het
+nog eens. Een onderbroken schrijfbewerking kan een bank half beschreven
+achterlaten. Meer details staan in \textbf{Help} $\rightarrow$
+\textbf{Debug Log}; voeg die toe als u een probleem meldt
+(\cref{sec:colofon}).
+

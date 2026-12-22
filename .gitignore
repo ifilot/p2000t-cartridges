@@ -36,3 +36,7 @@ fp-info-cache
 # Local CAD exports and Blender previews
 /.render-work/
 !/multicartridge-smd-32u4-front-dipswitch/pcb/components/HRO  TYPE-C-31-M-12.step
+
+# Manual build output (LaTeX); render with multicartridge-*/manual/render/render.py
+/multicartridge-smd-32u4-front-dipswitch/manual/build/
+__pycache__/

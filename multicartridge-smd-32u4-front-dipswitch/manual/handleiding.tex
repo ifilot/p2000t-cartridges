@@ -1,0 +1,29 @@
+% Handleiding Programmable MULTIROM Cartridge (ATmega32U4, SST39SF020,
+% DIP-schakelaar aan de voorzijde) voor de Philips P2000T en P2000M.
+%
+% Bouwen (LuaLaTeX):  latexmk        -> build/handleiding.pdf
+% Tekeningen:          python3 render/render.py   (zie README.md)
+\documentclass[a4paper, 10pt, twoside, twocolumn]{article}
+\usepackage{stijl/handleiding}
+
+\newcommand\versie{1.0}
+
+\hypersetup{pdftitle={Programmable MULTIROM Cartridge -- Handleiding},
+            pdfauthor={Ivo Filot}, pdflang={nl}}
+
+\begin{document}
+
+\input{hoofdstukken/00-omslag}
+
+\input{hoofdstukken/01-inleiding}
+\input{hoofdstukken/02-overzicht}
+\input{hoofdstukken/03-veiligheid}
+\input{hoofdstukken/04-roms-schrijven}
+\input{hoofdstukken/05-gebruik}
+\input{hoofdstukken/06-firmware}
+\input{hoofdstukken/07-problemen}
+\input{hoofdstukken/08-montage}
+\input{hoofdstukken/09-technisch}
+\input{hoofdstukken/10-colofon}
+
+\end{document}

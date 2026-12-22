@@ -1,0 +1,64 @@
+\section{Voordat u begint}
+\label{sec:veiligheid}
+
+De cartridge kan op twee manieren stroom krijgen: van de computer via
+\sleuf{1}, of van uw pc via USB-C. Op beide manieren tegelijk mag nooit.
+Er is geen beveiliging die dat tegenhoudt: als de computer en de pc tegelijk
+het geheugen aansturen, kunnen ROM's beschadigd raken.
+
+\begin{center}
+\begin{tikzpicture}[x=1mm, y=1mm]
+  % fout: in de computer en aan USB
+  \begin{scope}
+    \begin{scope}[shift={(5.4,4.6)}, scale=0.62] \pictocartridge \end{scope}
+    \begin{scope}[shift={(0,4.6)}, scale=0.85] \pictocomputer \end{scope}
+    \begin{scope}[shift={(11.0,10.5)}, scale=0.8] \pictousb \end{scope}
+    \node at (10,-6) {\fout};
+  \end{scope}
+  % goed: buiten de computer aan USB
+  \begin{scope}[shift={(38,0)}]
+    \begin{scope}[shift={(0,4)}, scale=0.95] \pictocartridge \end{scope}
+    \begin{scope}[shift={(9.6,8.5)}, scale=0.8] \pictousb \end{scope}
+    \node at (8,-6) {\goed};
+  \end{scope}
+  % goed: in de computer, zonder USB
+  \begin{scope}[shift={(66,0)}]
+    \begin{scope}[shift={(5.4,4.6)}, scale=0.62] \pictocartridge \end{scope}
+    \begin{scope}[shift={(0,4.6)}, scale=0.85] \pictocomputer \end{scope}
+    \node at (10,-6) {\goed};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+\begin{letop}
+Haal de cartridge \textbf{altijd} uit de computer voordat u de USB-C-kabel
+aansluit. Steek de cartridge pas weer in de computer als de kabel los is.
+\end{letop}
+
+\begin{center}
+\begin{tikzpicture}[x=1mm, y=1mm]
+  \begin{scope}
+    \pictoaanuit
+    \node[font=\sffamily\bfseries\small, anchor=west] at (4,0.4) {UIT};
+  \end{scope}
+  \draw[pijl, line width=1pt] (17,0.3) -- (24,0.3);
+  \begin{scope}[shift={(29,-3.5)}, scale=0.55] \pictocartridge \end{scope}
+  \draw[line width=1pt, -{Triangle[length=2mm]}] (31.5,-6) -- (31.5,-10);
+  \draw[line width=1pt, -{Triangle[length=2mm]}] (34.5,-10) -- (34.5,-6);
+  \node at (50,0.3) {\goed};
+\end{tikzpicture}
+\end{center}
+
+\begin{letop}
+Zet de computer uit voordat u een cartridge insteekt of uitneemt. Zet ook de
+DIP-schakelaar bij voorkeur alleen om als de computer uit staat.
+\end{letop}
+
+\begin{itemize}
+  \item Laat de cartridge buiten de computer zolang Studio leest, schrijft of
+        firmware bijwerkt. Trek de USB-C-kabel niet los voordat Studio klaar is.
+  \item Schrijven en wissen maakt geen automatische reservekopie. Bewaar eerst
+        wat u wilt houden (\cref{sec:reservekopie}).
+  \item Sluit nooit tegelijk een USB-C-kabel en een ISP-programmer
+        (\cref{sec:bootloader}) aan: beide voeden de cartridge.
+\end{itemize}

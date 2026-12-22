@@ -1,0 +1,69 @@
+\section{Inleiding}
+\label{sec:inleiding}
+
+De \textbf{Programmable MULTIROM Cartridge} is een cartridge voor \sleuf{1} van
+de Philips \pc{} en P2000M. Op één cartridge staan tot \textbf{zestien}
+cartridgeprogramma's (ROM's) van elk 16\,KiB, zoals BASIC, een tekstverwerker
+of een spel. Met vier kleine schakelaars aan de bovenzijde, de
+\emph{DIP-schakelaar}, kiest u welk programma de computer ziet.
+
+Anders dan bij eerdere MULTIROM-cartridges hoeft de geheugenchip er niet uit
+om andere programma's te laden. De cartridge heeft een \textbf{USB-C}-aansluiting.
+Met het Windows-programma \textbf{P2000T Cartridge Studio} zet u ROM's vanaf uw
+pc op de cartridge, maakt u een reservekopie en werkt u de firmware bij.
+
+\subsection{Wat heeft u nodig?}
+\begin{itemize}
+  \item een Philips \pc{} of P2000M;
+  \item een Windows-pc met P2000T Cartridge Studio (\cref{sec:roms});
+  \item een USB-C-kabel die \emph{data} overbrengt (een kabel die alleen laadt,
+        werkt niet);
+  \item de ROM-bestanden die u wilt gebruiken (Studio heeft er ook een aantal
+        aan boord).
+\end{itemize}
+
+\subsection{Zo werkt het}
+\begin{center}
+\begin{tikzpicture}[x=1mm, y=1mm]
+  % 1: pc -> cartridge
+  \begin{scope}[shift={(0,0)}]
+    \draw[line width=0.8pt, rounded corners=0.6mm, fill=white] (0,3) rectangle (14,13);
+    \draw[line width=0.8pt] (5,3) -- (4,0) -- (10,0) -- (9,3);
+    \node[font=\sffamily\bfseries\tiny] at (7,8) {Studio};
+    \draw[line width=0.8pt] (14,8) .. controls (19,8) and (18,4) .. (22,4);
+    \begin{scope}[shift={(23,-1)}, scale=0.75] \pictocartridge \end{scope}
+    \node[aanwijsnummer] at (2,17) {1};
+  \end{scope}
+  % 2: DIP
+  \begin{scope}[shift={(38,1.5)}]
+    \node[anchor=south west] at (0,0) {\dip[0.9]{0101}};
+    \node[aanwijsnummer] at (2,15.5) {2};
+  \end{scope}
+  % 3: in de P2000T
+  \begin{scope}[shift={(60,0)}]
+    \begin{scope}[shift={(3.4,5.5)}, scale=0.5] \pictocartridge \end{scope}
+    \draw[pijl, line width=1pt] (5.6,16.5) -- (5.6,12.5);
+    \begin{scope}[shift={(0,4.6)}, scale=0.75] \pictocomputer \end{scope}
+    \node[aanwijsnummer] at (-1,17) {3};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+\begin{legenda}
+  \item[1] Zet met Studio via USB-C maximaal zestien ROM's op de cartridge,
+           \emph{buiten} de computer.
+  \item[2] Kies met de DIP-schakelaar de bank met het gewenste programma.
+  \item[3] Steek de cartridge, opschrift naar voren, in \sleuf{1} van de
+           uitgeschakelde \pc{} en zet de computer aan.
+\end{legenda}
+
+De ROM's blijven bewaard als de cartridge geen stroom heeft. Als de cartridge
+in de computer zit, gedraagt hij zich als een gewone cartridge: de USB-C-poort
+wordt dan niet gebruikt.
+
+\subsection{Leeswijzer}
+\Cref{sec:overzicht} laat zien wat er aan de buitenkant en op de printplaat
+zit. Lees vóór het eerste gebruik \cref{sec:veiligheid}. Daarna volgen het
+schrijven van ROM's (\cref{sec:roms}), het gebruik in de computer
+(\cref{sec:gebruik}) en het bijwerken van de firmware (\cref{sec:firmware}).
+Heeft u een bouwpakket, of zet u de cartridge zelf in elkaar, begin dan bij
+\cref{sec:montage}.

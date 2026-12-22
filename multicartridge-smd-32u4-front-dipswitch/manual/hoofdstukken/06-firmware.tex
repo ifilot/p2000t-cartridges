@@ -1,0 +1,28 @@
+\section{Firmware bijwerken}
+\label{sec:firmware}
+
+De \emph{firmware} is het programma in de microcontroller (U3) dat de
+USB-verbinding en het schrijven van het flashgeheugen regelt. Het heeft niets
+te maken met de ROM's voor de computer: bijwerken laat de banken ongemoeid.
+Studio meldt het als de firmware niet bij uw versie van Studio past.
+
+\begin{stappen}
+  \item Sluit de cartridge, buiten de computer, met USB-C aan op de pc en maak
+        verbinding (\cref{sec:verbinden}).
+  \item Open \knop{Install application firmware} en kies
+        \textbf{Install latest release from GitHub} (hiervoor is internet
+        nodig), of \textbf{Install from file…} voor een gedownload
+        \bestand{.hex}-bestand.
+  \item Volg de aanwijzingen. Laat de kabel aangesloten tot het installeren en
+        controleren klaar is.
+  \item Klik zo nodig op \knop{Scan} en maak opnieuw verbinding. Windows kan
+        de cartridge na het bijwerken een ander COM-nummer geven.
+\end{stappen}
+
+\subsection{Als het bijwerken mislukt}
+Na het aansluiten wacht de \emph{bootloader}, het kleine startprogramma dat de
+firmware installeert, ongeveer vijf seconden op de pc. Is de firmware
+onvolledig, dan blijft de bootloader actief. Trek de kabel los, sluit hem
+weer aan, klik in Studio op \knop{Scan} en installeer de firmware opnieuw.
+Helpt dat niet, dan kan de firmware met een ISP-programmer worden hersteld
+(\cref{sec:bootloader}).

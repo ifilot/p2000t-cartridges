@@ -1,0 +1,38 @@
+% Omslag: een pagina over de volle breedte
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{-6mm}
+{\raggedright
+ {\dunletter\fontsize{30}{32}\selectfont PROGRAMMABLE}\\[1mm]
+ {\kopletter\bfseries\fontsize{64}{60}\selectfont MULTIROM}\\[2mm]
+ {\dunletter\fontsize{30}{32}\selectfont CARTRIDGE}\par}
+\vspace{4mm}
+\rule{\textwidth}{1.2pt}\\[1mm]
+{\large Philips \textbf{P2000T}\enspace·\enspace \textbf{P2000M}\hfill \sleuf{1}}
+
+\vfill
+\begin{center}
+\includegraphics[width=0.92\textwidth]{img/renders/omslag}
+\end{center}
+\vfill
+
+\begin{tikzpicture}[x=1mm, y=1mm]
+  % zestien banken van 16 KiB
+  \foreach \i in {0,...,15} {
+    \draw[line width=0.6pt] (\i*4.2,0) rectangle ++(3.4,6);
+  }
+  \fill (5*4.2,0) rectangle ++(3.4,6);
+  \node[anchor=west, font=\small] at (68,3) {16 banken \texttimes{} 16 KiB, programmeerbaar via USB-C};
+\end{tikzpicture}
+
+\vspace{6mm}
+\rule{\textwidth}{1.2pt}\\[1mm]
+{\kopletter\Large Handleiding}\hfill{\large Nederlands\enspace·\enspace versie \versie}
+\end{titlepage}
+
+% binnenzijde: inhoud
+{\small
+\renewcommand\contentsname{Inhoud}
+\setcounter{tocdepth}{1}
+\tableofcontents\thispagestyle{fancy}}
+\vspace{2mm}
