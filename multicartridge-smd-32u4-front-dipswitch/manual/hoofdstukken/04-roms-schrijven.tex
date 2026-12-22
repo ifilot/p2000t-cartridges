@@ -7,14 +7,23 @@ programma voor Windows. Een ROM is een bestand met het programma van één
 cartridge, meestal met de extensie \bestand{.bin} of \bestand{.rom}.
 
 \subsection{Studio installeren}
-Download Studio van de GitHub-pagina van het project:
-\begin{center}\small
-\texttt{github.com/ifilot/p2000t-cartridge-studio}\\
-\emph{Releases} $\rightarrow$ \bestand{…-windows-x64-setup.exe}
+Studio is gratis te downloaden van de GitHub-pagina van het project. Daar
+staat altijd de nieuwste versie:
+\begin{center}
+\begin{tcolorbox}[enhanced, colback=white, colframe=black, boxrule=1.2pt,
+  arc=0pt, width=0.96\columnwidth, left=2mm, right=2mm, top=1.5mm,
+  bottom=1.5mm, halign=center]
+{\kopletter\small DOWNLOAD}\\[1mm]
+{\small\ttfamily\bfseries
+\href{https://github.com/ifilot/p2000t-cartridge-studio/releases/latest}{github.com/ifilot/}\\
+\href{https://github.com/ifilot/p2000t-cartridge-studio/releases/latest}{p2000t-cartridge-studio/releases}}
+\end{tcolorbox}
 \end{center}
-Voer het installatieprogramma uit. Wilt u niets installeren, gebruik dan de
-\emph{portable} ZIP: pak het hele archief uit en start
-\bestand{p2000t-cartridge-studio.exe} uit die map. Studio gebruikt de
+Kies onder \emph{Assets} van de bovenste (nieuwste) versie het
+installatieprogramma \bestand{p2000t-cartridge-studio-windows-x64-setup.exe}
+en voer het uit. Wilt u niets installeren, neem dan de \emph{portable} ZIP
+\bestand{p2000t-cartridge-studio-windows-x64.zip}: pak het hele archief uit
+en start \bestand{p2000t-cartridge-studio.exe} uit die map. Studio gebruikt de
 USB-stuurprogramma's die al in Windows zitten; u hoeft niets extra's te
 installeren.
 
@@ -37,7 +46,7 @@ installeren.
   \aanwijzing{write}{6}{(1.05,0.386)}
   \aanwijzing{backup}{3}{(1.05,0.262)}
 \end{tekening}
-\caption{P2000T Cartridge Studio (versie 0.2.5). Links de inhoud van een bank,
+\caption{P2000T Cartridge Studio (versie 1.1.0). Links de inhoud van een bank,
 rechts de bediening. De nummers horen bij de stappen hieronder.}
 \label{fig:studio}
 \end{figure}
@@ -47,7 +56,8 @@ rechts de bediening. De nummers horen bij de stappen hieronder.}
         de USB-C-kabel aan op de pc en start Studio.
   \item Klik op \knop{Scan}, kies bij \emph{COM port} de poort van de
         cartridge en klik op \knop{Connect} \legendanummer{1}. Bij
-        \emph{Board} verschijnt de firmwareversie.
+        \emph{Board} verschijnt de firmwareversie; onderin het venster meldt
+        Studio of die bij uw versie van Studio past.
   \item Klik onder \emph{Device and firmware} op \knop{Identify SST39SF020}
         \legendanummer{2}. Studio moet de chip herkennen als
         \textbf{SST39SF020}. Zonder deze stap kunt u niet schrijven.

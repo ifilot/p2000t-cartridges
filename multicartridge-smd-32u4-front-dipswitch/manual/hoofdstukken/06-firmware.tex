@@ -1,10 +1,9 @@
 \section{Firmware bijwerken}
 \label{sec:firmware}
 
-De \emph{firmware} is het programma in de microcontroller (U3) dat de
-USB-verbinding en het schrijven van het flashgeheugen regelt. Het heeft niets
-te maken met de ROM's voor de computer: bijwerken laat de banken ongemoeid.
-Studio meldt het als de firmware niet bij uw versie van Studio past.
+De \emph{firmware} regelt de USB-verbinding en het schrijven van het
+flashgeheugen. Bijwerken laat de ROM's in de banken ongemoeid. Studio meldt
+het als de firmware niet bij uw versie van Studio past.
 
 \begin{stappen}
   \item Sluit de cartridge, buiten de computer, met USB-C aan op de pc en maak
@@ -20,8 +19,7 @@ Studio meldt het als de firmware niet bij uw versie van Studio past.
 \end{stappen}
 
 \subsection{Als het bijwerken mislukt}
-Na het aansluiten wacht de \emph{bootloader}, het kleine startprogramma dat de
-firmware installeert, ongeveer vijf seconden op de pc. Is de firmware
-onvolledig, dan blijft de bootloader actief. Trek de kabel los, sluit hem
-weer aan, klik in Studio op \knop{Scan} en installeer de firmware opnieuw.
-Helpt dat niet, meld het probleem dan (zie het \hyperref[sec:colofon]{colofon}).
+De \emph{bootloader}, het startprogramma dat de firmware installeert, blijft
+actief zolang de firmware onvolledig is. Trek de kabel los, sluit hem weer
+aan, klik op \knop{Scan} en installeer de firmware opnieuw. Helpt dat niet,
+meld het dan (zie het \hyperref[sec:colofon]{colofon}).

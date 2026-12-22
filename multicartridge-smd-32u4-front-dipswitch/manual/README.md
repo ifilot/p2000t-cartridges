@@ -20,7 +20,7 @@ The PDF is written to `build/handleiding.pdf`. The `build/` folder is not tracke
 | `hoofdstukken/` | One file per chapter |
 | `stijl/handleiding.sty` | House style: page layout, headings, warning boxes, pictograms, DIP switch drawing, callouts |
 | `img/renders/` | Blender line drawings (committed) and their callout anchors (`*-anchors.tex`, generated) |
-| `img/studio.png` | Greyscale screenshot of P2000T Cartridge Studio (still version 0.2.5) |
+| `img/studio.png` | Greyscale screenshot of P2000T Cartridge Studio (version 1.1.0) |
 | `render/` | Scripts that produce `img/renders/` |
 
 ## Regenerating the drawings

@@ -108,16 +108,21 @@
   \tikz[baseline=(k.base)]\node[draw, line width=0.5pt, rounded corners=1.2pt,
     inner xsep=2pt, inner ysep=1.2pt, font=\sffamily\small\bfseries](k){\strut #1};}
 \newcommand\bestand[1]{\texttt{#1}}
+% Clickable web address, printed without https:// so it can be typed over.
+\newcommand\webadres[1]{\href{https://#1}{\texttt{#1}}}
 \newcommand\sleuf[1]{\textbf{SLOT\,#1}}
 \newcommand\pc{P2000T}
 
 % --------------------------------------------------------------------------
 % waarschuwingen en tips
 % --------------------------------------------------------------------------
+% Warning triangle; the exclamation mark is drawn, not set, so that it sits
+% exactly on the triangle's axis.
 \newcommand\icoonlet{%
-  \tikz[baseline=-0.75ex]{\node[regular polygon, regular polygon sides=3, draw,
-    line width=1.2pt, inner sep=1.2pt, minimum size=9.5mm, line join=round]{};
-    \node[font=\kopletter\large] at (0,-0.6mm) {!};}}
+  \tikz[baseline=-0.75ex, line join=round]{%
+    \draw[line width=1.2pt] (-4.6mm,-3.2mm) -- (4.6mm,-3.2mm) -- (0,4.75mm) -- cycle;
+    \fill (-0.55mm,2.0mm) -- (0.55mm,2.0mm) -- (0.32mm,-1.0mm) -- (-0.32mm,-1.0mm) -- cycle;
+    \fill (0,-2.0mm) circle[radius=0.5mm];}}
 \newcommand\icooninfo{%
   \tikz[baseline=-0.75ex]{\node[circle, draw, line width=1.2pt, minimum size=7.5mm,
     inner sep=0pt, font=\kopletter\large]{i};}}
