@@ -90,23 +90,10 @@ PCB_EXTRAS = [
     (7, METAL, True, True),   # USB-C contacts
 ]
 
-# lib/shell_params.scad: M3 x 6.0 heat-set inserts in the top bosses, M3 x 8
-# screws from the bottom (tip Z 6.5, head seat Z 14.5)
-HARDWARE = {
-    "bosses": [[-40, -30], [40, -30], [-40, 20], [40, 20]],
-    "insert_top": 10.7,
-    "insert_grey": 0.80,
-    "screw_tip": 6.5,
-    "screw_seat": 14.5,
-    "screw_grey": 0.62,
-}
-
 # --------------------------------------------------------------------------
 # Views, in Blender coordinates: the top shell faces +Z, the edge connector
-# points to +Y and the USB-C side wall is +X. flip turns the assembly upside
-# down (180 degrees about Y), as it lies while it is assembled. explode moves a
-# group, in the case frame (+Z = towards the bottom shell). print_mm is the
-# width the picture is printed at: it sets the resolution and line widths.
+# points to +Y and the USB-C side wall is +X. print_mm is the width the
+# picture is printed at: it sets the resolution and line widths.
 # --------------------------------------------------------------------------
 TOP = (0.0, 0.0, 1.0)
 CONNECTOR_DOWN = (0.0, -1.0, 0.0)
@@ -121,8 +108,6 @@ U2_CASE = (-0.17, -23.52, 13.6)    # PLCC socket + SST39SF020 (no KiCad model: l
 
 PCB_PARTS = ["U3", "Y1", "U6", "U7", "U8", "U4", "U5", "U9",
              "U1", "U10", "U11", "U12", "F1", "R3", "R4"]
-BOSS_POINTS = {f"boss{i}": {"case": [x, y, 10.7], "group": "top"}
-               for i, (x, y) in enumerate(HARDWARE["bosses"])}
 
 VIEWS = [
     {   # components side of the board (KiCad B side), seen straight on
@@ -144,12 +129,6 @@ VIEWS = [
         "anchors": {"SW1": {"ref": "SW1"}, "SW2": {"ref": "SW2"},
                     "J1": {"case": EDGE_CASE, "group": "pcb"},
                     "J2": {"case": J2_CASE, "group": "pcb"}},
-    },
-    {   # three-quarter view of the components side: title page
-        "name": "pcb-3d",
-        "groups": ["pcb"], "flip": True,
-        "direction": (-0.55, 0.85, 1.05), "up": TOP,
-        "print_mm": 150,
     },
     {   # the closed cartridge
         "name": "cartridge-3d",
@@ -183,39 +162,6 @@ VIEWS = [
         "direction": (1, 0, 0), "up": TOP,
         "print_mm": 85,
         "anchors": {"usb": {"case": USB_CASE, "group": "bottom"}},
-    },
-    {   # assembly 1: heat-set inserts into the top shell
-        "name": "montage-1-inzetstukken",
-        "groups": ["top", "inserts"], "flip": True,
-        "direction": (-0.6, 0.75, 1.1), "up": TOP,
-        "explode": {"inserts": (0, 0, 16)},
-        "print_mm": 80,
-        "anchors": {**BOSS_POINTS,
-                    **{f"insert{i}": {"case": [x, y, 10.7 + 16 + 0.0], "group": "top"}
-                       for i, (x, y) in enumerate(HARDWARE["bosses"])}},
-    },
-    {   # assembly 2: the board, switch side down, into the top shell
-        "name": "montage-2-printplaat",
-        "groups": ["top", "inserts", "pcb"], "flip": True,
-        "direction": (-0.6, 0.75, 1.1), "up": TOP,
-        "explode": {"pcb": (0, 0, 24)},
-        "print_mm": 80,
-        "anchors": {"pcb": {"case": (0.0, 0.0, 9.0 + 24), "group": "top"},
-                    "seat": {"case": (0.0, 0.0, 9.0), "group": "top"},
-                    "dipwin": {"case": (SW1_CASE[0], SW1_CASE[1], 7.4), "group": "top"}},
-    },
-    {   # assembly 3: bottom shell and screws
-        "name": "montage-3-schroeven",
-        "groups": ["top", "inserts", "pcb", "bottom", "screws"], "flip": True,
-        "direction": (-0.6, 0.75, 1.1), "up": TOP,
-        "explode": {"bottom": (0, 0, 26), "screws": (0, 0, 50)},
-        "print_mm": 80,
-        "anchors": {**{f"screw{i}": {"case": [x, y, 18 + 50], "group": "top"}
-                       for i, (x, y) in enumerate(HARDWARE["bosses"])},
-                    **{f"hole{i}": {"case": [x, y, 20 + 26], "group": "top"}
-                       for i, (x, y) in enumerate(HARDWARE["bosses"])},
-                    "shell": {"case": (0.0, 0.0, 20 + 26), "group": "top"},
-                    "shellseat": {"case": (0.0, 0.0, 20), "group": "top"}},
     },
 ]
 
@@ -285,7 +231,6 @@ def config(blender, args):
             {"path": native(blender, require(CARTRIDGE / "stl" / "site" / f"pcb_extra_{i}.stl")),
              "grey": grey, "shade": shade, "lines": lines}
             for i, grey, shade, lines in PCB_EXTRAS],
-        "hardware": HARDWARE,
         "dnp": ["J3"],
         "views": VIEWS,
         "only": args.views,

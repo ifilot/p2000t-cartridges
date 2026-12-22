@@ -11,8 +11,7 @@ case frame   the OpenSCAD frame of the enclosure (X width, Y length with the
              top shell and Z 20 that of the bottom shell). All STLs use it.
 Blender      case frame rotated 180 degrees about X, so the top shell faces +Z
              and the edge connector points to +Y. A view may flip the whole
-             assembly once more (180 degrees about Y) to show it upside down,
-             as it lies on the table while it is being assembled.
+             assembly once more (180 degrees about Y) to show it upside down.
 """
 import json
 import math
@@ -36,7 +35,7 @@ PCB_MATRIX = Matrix(CFG["pcb_matrix"])
 GLTF_TO_GLB = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
 GLB_TO_CASE = PCB_MATRIX @ Matrix.Scale(1000.0, 4) @ GLTF_TO_GLB
 
-GROUPS = ("top", "pcb", "bottom", "inserts", "screws")
+GROUPS = ("top", "pcb", "bottom")
 REFERENCE = re.compile(r"^[A-Z]+[0-9]+$")   # KiCad reference designators: U3, SW1, ...
 
 
@@ -198,57 +197,6 @@ def build_pcb():
     return refs
 
 
-def cylinder(name, group, radius, depth, centre, grey, segments=48, hole=0.0):
-    """A cylinder (or tube) along the case Z axis, in case coordinates."""
-    bm = bmesh.new()
-    if hole:
-        bmesh.ops.create_circle(bm, cap_ends=False, radius=radius, segments=segments)
-        bmesh.ops.create_circle(bm, cap_ends=False, radius=hole, segments=segments)
-        bmesh.ops.bridge_loops(bm, edges=list(bm.edges))
-        ext = bmesh.ops.extrude_face_region(bm, geom=list(bm.faces))
-        verts = [v for v in ext["geom"] if isinstance(v, bmesh.types.BMVert)]
-        bmesh.ops.translate(bm, verts=verts, vec=(0, 0, depth))
-        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
-    else:
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius,
-                              radius2=radius, depth=depth)
-        bmesh.ops.translate(bm, verts=list(bm.verts), vec=(0, 0, depth / 2))
-    bmesh.ops.translate(bm, verts=list(bm.verts), vec=centre)
-    mesh = bpy.data.meshes.new(name)
-    bm.to_mesh(mesh)
-    bm.free()
-    obj = bpy.data.objects.new(name, mesh)
-    COLLS[group].objects.link(obj)
-    obj.parent = PARENTS[group]
-    MEMBERS[group].append(obj)
-    paint(obj, grey)
-    for poly in mesh.polygons:
-        poly.use_smooth = False
-    return obj
-
-
-def build_hardware():
-    """M3 heat-set inserts (top bosses) and M3 x 8 socket head screws (from the
-    bottom), at the boss positions of lib/shell_params.scad."""
-    hw = CFG["hardware"]
-    for i, (x, y) in enumerate(hw["bosses"]):
-        # insert: outer 5.2, 6.0 long, top 0.3 below the boss face at Z 11
-        z1 = hw["insert_top"]
-        cylinder(f"insert{i}", "inserts", 2.6, 6.0, (x, y, z1 - 6.0),
-                 hw["insert_grey"], hole=1.5)
-        for k in range(1, 4):   # knurl grooves as thin rings
-            cylinder(f"insert{i}_k{k}", "inserts", 2.65, 0.25,
-                     (x, y, z1 - 6.0 + 1.5 * k - 0.12), hw["insert_grey"], hole=2.3)
-        # screw: tip at Z 6.5, head seat at Z 14.5, head 6.0 x 3.5
-        tip, seat = hw["screw_tip"], hw["screw_seat"]
-        cylinder(f"screw{i}_shaft", "screws", 1.5, seat - tip,
-                 (x, y, tip), hw["screw_grey"], segments=32)
-        cylinder(f"screw{i}_head", "screws", 3.0, 3.5,
-                 (x, y, seat), hw["screw_grey"], hole=1.25)
-        cylinder(f"screw{i}_socket", "screws", 1.3, 1.0,
-                 (x, y, seat + 0.5), 0.35, segments=6)
-
-
 COLLS, PARENTS, MEMBERS = {}, {}, {}
 NOLINES = None
 
@@ -272,7 +220,6 @@ def build_scene():
     for part in CFG["pcb_extras"]:
         import_stl(part["path"], "pcb", part["grey"], part.get("shade", True),
                    part.get("lines", True))
-    build_hardware()
     return refs
 
 
