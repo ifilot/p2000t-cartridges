@@ -150,26 +150,10 @@
 % --------------------------------------------------------------------------
 % pictogrammen (TikZ, eenheid mm)
 % --------------------------------------------------------------------------
-% cartridge, randconnector naar beneden
-\newcommand\pictocartridge{%
-  \draw[line width=0.8pt, fill=white] (0,0) rectangle (9,11);
-  \draw[line width=0.6pt, fill=white] (2,0) rectangle (7,-1.6);
-  \foreach \x in {2.6,3.4,...,6.6} \draw[line width=0.4pt] (\x,-0.2) -- (\x,-1.4);
-  \draw[line width=0.5pt] (1.4,4.6) -- (7.6,4.6) (1.4,6.0) -- (7.6,6.0) (1.4,7.4) -- (6,7.4);}
-% USB-C stekker met kabel, wijzend naar (0,0) vanaf rechts
-\newcommand\pictousb{%
-  \draw[line width=0.8pt, fill=white, rounded corners=0.8mm] (0,-1.1) rectangle (2.6,1.1);
-  \draw[line width=0.8pt, fill=white, rounded corners=0.6mm] (2.6,-1.6) rectangle (6.4,1.6);
-  \draw[line width=0.8pt] (6.4,0) .. controls (8.5,0) and (8.5,-2.5) .. (10.5,-2.5);}
-% P2000T met cartridgesleuf (bovenaanzicht van de sleuf)
-\newcommand\pictocomputer{%
-  \draw[line width=0.8pt, fill=white, rounded corners=0.6mm] (-3,-6) rectangle (12,0);
-  \fill[black] (-0.5,-1.2) rectangle (9.5,-0.3);
-  \node[font=\sffamily\bfseries\tiny] at (4.5,-3.6) {P2000T};}
-% aan/uit-symbool
+% aan/uit-symbool (IEC 60417-5009), midden op de oorsprong
 \newcommand\pictoaanuit{%
-  \draw[line width=1pt, line cap=round] (0,0.4) -- (0,2.2);
-  \draw[line width=1pt, line cap=round] (60:1.9) arc (60:-240:1.9);}
+  \draw[line width=1.3pt, line cap=round] (0,0.2) -- (0,2.7);
+  \draw[line width=1.3pt, line cap=round] (55:2.2) arc (55:-235:2.2);}
 
 % --------------------------------------------------------------------------
 % DIP-schakelaar: \dip{0101}; teken 1 = ON (boven), schakelaar 1 links

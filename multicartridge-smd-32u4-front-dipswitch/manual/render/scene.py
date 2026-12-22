@@ -15,6 +15,7 @@ Blender      case frame rotated 180 degrees about X, so the top shell faces +Z
 """
 import json
 import math
+import os
 import re
 import sys
 
@@ -25,6 +26,8 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Matrix, Vector
 
 CFG = json.load(open(sys.argv[sys.argv.index("--") + 1], encoding="utf-8"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import props  # noqa: E402
 
 CASE_TO_BLENDER = Matrix.Rotation(math.pi, 4, "X")
 FLIP = Matrix.Rotation(math.pi, 4, "Y")
@@ -35,7 +38,9 @@ PCB_MATRIX = Matrix(CFG["pcb_matrix"])
 GLTF_TO_GLB = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))
 GLB_TO_CASE = PCB_MATRIX @ Matrix.Scale(1000.0, 4) @ GLTF_TO_GLB
 
-GROUPS = ("top", "pcb", "bottom")
+GROUPS = ("top", "pcb", "bottom")          # the cartridge
+PROP_GROUPS = ("computer", "laptop")        # pictogram props (props.py)
+USB_PLUG_CASE = (47.0, 7.31, 10.58)         # tip of a plugged-in USB-C plug, case frame
 REFERENCE = re.compile(r"^[A-Z]+[0-9]+$")   # KiCad reference designators: U3, SW1, ...
 
 
@@ -220,6 +225,19 @@ def build_scene():
     for part in CFG["pcb_extras"]:
         import_stl(part["path"], "pcb", part["grey"], part.get("shade", True),
                    part.get("lines", True))
+
+    font = bpy.data.fonts.load(CFG["font"])
+    for group in PROP_GROUPS + ("cables",):
+        COLLS[group] = new_collection(group)
+        empty = bpy.data.objects.new(f"group_{group}", None)
+        COLLS[group].objects.link(empty)
+        PARENTS[group] = empty
+        MEMBERS[group] = []
+    for group, build in (("computer", lambda b: props.build_p2000t(b, font)),
+                         ("laptop", lambda b: props.build_laptop(b, CFG["studio_png"]))):
+        builder = props.Builder(material, COLLS[group], NOLINES, PARENTS[group])
+        build(builder)
+        MEMBERS[group].extend(builder.objects)
     return refs
 
 
@@ -319,13 +337,44 @@ def visible_points(objs):
     return np.concatenate(pts)
 
 
+def placement(spec):
+    """{"rotate": [[axis, degrees], ...], "at": [x, y, z]}: rotations applied in
+    order, then the translation."""
+    m = Matrix.Identity(4)
+    for axis, degrees in (spec or {}).get("rotate", []):
+        m = Matrix.Rotation(math.radians(degrees), 4, axis) @ m
+    return Matrix.Translation((spec or {}).get("at", (0, 0, 0))) @ m
+
+
 def place_groups(view):
-    root = (FLIP if view.get("flip") else Matrix.Identity(4)) @ CASE_TO_BLENDER
+    root = (placement(view.get("cartridge"))
+            @ (FLIP if view.get("flip") else Matrix.Identity(4)) @ CASE_TO_BLENDER)
     explode = view.get("explode", {})
-    for group, empty in PARENTS.items():
+    for group in GROUPS:
         offset = Vector(explode.get(group, (0, 0, 0)))
-        empty.matrix_world = root @ Matrix.Translation(offset)
+        PARENTS[group].matrix_world = root @ Matrix.Translation(offset)
+    for group in PROP_GROUPS:
+        PARENTS[group].matrix_world = placement(view.get("place", {}).get(group))
+    PARENTS["cables"].matrix_world = Matrix.Identity(4)
     return root
+
+
+def build_cables(view, root):
+    """USB-C cables of a view: from a plug in the cartridge, through the 'via'
+    points, to the laptop's port (to: laptop) or ending at the last point."""
+    builder = props.Builder(material, COLLS["cables"], NOLINES, PARENTS["cables"])
+    for i, spec in enumerate(view.get("cables", [])):
+        m0 = root @ Matrix.Translation(USB_PLUG_CASE)
+        props.plug(builder, f"plug{i}a", m0)
+        s, d = props.plug_end(m0)
+        points = [s, s + 18 * d] + [Vector(p) for p in spec.get("via", [])]
+        if spec.get("to") == "laptop":
+            m1 = placement(view.get("place", {}).get("laptop")) @ Matrix.Translation(props.LAPTOP_PORT)
+            props.plug(builder, f"plug{i}b", m1)
+            e, f = props.plug_end(m1)
+            points += [e + 18 * f, e]
+        props.cable(builder, f"cable{i}", points)
+    return builder.objects
 
 
 def camera_basis(direction, up):
@@ -351,6 +400,8 @@ def resolve_anchor(spec, refs, root, view):
                 if abs(z[axis]) > 0.7:
                     p[axis] = hi[axis] if z[axis] > 0 else lo[axis]
         return Vector(p) + Vector(spec.get("nudge", (0, 0, 0)))
+    if "world" in spec:
+        return Vector(spec["world"])
     group = spec.get("group", "top")
     offset = Vector(view.get("explode", {}).get(group, (0, 0, 0)))
     return root @ (Vector(spec["case"]) + offset)
@@ -368,11 +419,18 @@ def render_view(view, refs, outline, detail, out_dir):
             obj.hide_render = group not in shown or id(obj) in hidden
             if not obj.hide_render:
                 objs.append(obj)
+    cables = build_cables(view, root)
     bpy.context.view_layer.update()
-    pts = visible_points(objs)
+    if "fit" in view:      # a fixed box of the world: crops what lies outside
+        lo, hi = view["fit"]
+        pts = np.array([(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1])
+                        for z in (lo[2], hi[2])], dtype=np.float64)
+    else:
+        pts = visible_points(objs + ([] if view.get("crop_cables") else cables))
 
     x, y, z = camera_basis(view["direction"], view.get("up", (0, 0, 1)))
-    u, v, w = pts @ np.array(x), pts @ np.array(y), pts @ np.array(z)
+    u, v = pts @ np.array(x), pts @ np.array(y)
+    w = visible_points(objs + cables) @ np.array(z)   # depth: everything drawn
     margin = view.get("margin", 0.02)
     width, height = u.max() - u.min(), v.max() - v.min()
     pad = margin * max(width, height)
@@ -416,6 +474,8 @@ def render_view(view, refs, outline, detail, out_dir):
         json.dump({"name": view["name"], "size": [res_x, res_y],
                    "print_mm": view["print_mm"], "anchors": anchors}, f, indent=1)
     bpy.data.objects.remove(cam, do_unlink=True)
+    for obj in cables:
+        bpy.data.objects.remove(obj, do_unlink=True)
 
 
 def main():

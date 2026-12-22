@@ -166,6 +166,55 @@ VIEWS = [
 ]
 
 
+# --------------------------------------------------------------------------
+# Pictograms: the cartridge with the props of props.py (a stylised P2000T, a
+# laptop, USB-C cables). Blender units are mm; the P2000T stands at the origin
+# with its front to -Y. SLOT 1 is at x -100, y -2; its pocket floor at z 50.
+# --------------------------------------------------------------------------
+IN_SLOT = {"rotate": [["X", -90], ["Z", 180]], "at": [-100, -12, 106]}    # label to the front
+ABOVE_SLOT = {"rotate": [["X", -90], ["Z", 180]], "at": [-100, -12, 262]}
+FLAT_RIGHT = {"rotate": [["Z", 180]], "at": [490, 75, 20]}                 # USB-C facing the laptop
+COMPUTER_VIEW = (-0.62, -1.0, 0.85)
+PICTO_LINES = {"outline_mm": 0.2, "detail_mm": 0.09, "margin": 0.04}
+
+PICTOGRAMS = [
+    {   # Studio on a laptop, the cartridge on USB-C next to it
+        "name": "picto-studio",
+        "groups": ["top", "pcb", "bottom", "laptop"],
+        "cartridge": FLAT_RIGHT,
+        "cables": [{"to": "laptop", "via": [[372, 25, 2]]}],
+        "direction": (0.22, -1.0, 0.7), "up": TOP,
+        "print_mm": 40, **PICTO_LINES,
+    },
+    {   # the cartridge in SLOT 1
+        "name": "picto-p2000t",
+        "groups": ["top", "pcb", "bottom", "computer"],
+        "cartridge": IN_SLOT,
+        "direction": COMPUTER_VIEW, "up": TOP,
+        "print_mm": 40, **PICTO_LINES,
+    },
+    {   # the cartridge in SLOT 1 with a USB-C cable: never
+        "name": "picto-p2000t-usb",
+        "groups": ["top", "pcb", "bottom", "computer"],
+        "cartridge": IN_SLOT,
+        "cables": [{"via": [[-225, -14, 118], [-275, -30, 70], [-320, -60, 6], [-460, -110, 2]]}],
+        "crop_cables": True,
+        "direction": COMPUTER_VIEW, "up": TOP,
+        "print_mm": 40, **PICTO_LINES,
+    },
+    {   # the cartridge above SLOT 1: insert or remove
+        "name": "picto-insteken",
+        "groups": ["top", "pcb", "bottom", "computer"],
+        "cartridge": ABOVE_SLOT,
+        "direction": COMPUTER_VIEW, "up": TOP,
+        "print_mm": 40, **PICTO_LINES,
+        "anchors": {"cart": {"case": (0.0, -55.0, 10.0), "group": "bottom"},
+                    "slot": {"world": (-100.0, -2.0, 80.0)}},
+    },
+]
+VIEWS += PICTOGRAMS
+
+
 def program():
     if "BLENDER" in os.environ:
         return os.environ["BLENDER"]
@@ -210,6 +259,14 @@ def finger_pads():
     raise SystemExit(f"{BOARD.name}: no J1")
 
 
+def font_copy():
+    """Noto Sans ExtraBold from TeX Live, copied where Windows Blender can read it."""
+    source = Path(subprocess.check_output(["kpsewhich", "NotoSans-ExtraBold.ttf"], text=True).strip())
+    target = WORK / source.name
+    shutil.copyfile(source, target)
+    return target
+
+
 def config(blender, args):
     pcb_dir = CARTRIDGE / "pcb"
     roles = {Path(m["file"]).stem: m["role"]
@@ -232,6 +289,8 @@ def config(blender, args):
              "grey": grey, "shade": shade, "lines": lines}
             for i, grey, shade, lines in PCB_EXTRAS],
         "dnp": ["J3"],
+        "font": native(blender, font_copy()),
+        "studio_png": native(blender, require(MANUAL / "img" / "studio.png")),
         "views": VIEWS,
         "only": args.views,
         "samples": args.samples,

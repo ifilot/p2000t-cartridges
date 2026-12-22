@@ -7,27 +7,13 @@ Er is geen beveiliging die dat tegenhoudt: als de computer en de pc tegelijk
 het geheugen aansturen, kunnen ROM's beschadigd raken.
 
 \begin{center}
-\begin{tikzpicture}[x=1mm, y=1mm]
-  % fout: in de computer en aan USB
-  \begin{scope}
-    \begin{scope}[shift={(5.4,4.6)}, scale=0.62] \pictocartridge \end{scope}
-    \begin{scope}[shift={(0,4.6)}, scale=0.85] \pictocomputer \end{scope}
-    \begin{scope}[shift={(11.0,10.5)}, scale=0.8] \pictousb \end{scope}
-    \node at (10,-6) {\fout};
-  \end{scope}
-  % goed: buiten de computer aan USB
-  \begin{scope}[shift={(38,0)}]
-    \begin{scope}[shift={(0,4)}, scale=0.95] \pictocartridge \end{scope}
-    \begin{scope}[shift={(9.6,8.5)}, scale=0.8] \pictousb \end{scope}
-    \node at (8,-6) {\goed};
-  \end{scope}
-  % goed: in de computer, zonder USB
-  \begin{scope}[shift={(66,0)}]
-    \begin{scope}[shift={(5.4,4.6)}, scale=0.62] \pictocartridge \end{scope}
-    \begin{scope}[shift={(0,4.6)}, scale=0.85] \pictocomputer \end{scope}
-    \node at (10,-6) {\goed};
-  \end{scope}
-\end{tikzpicture}
+\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}c@{\hspace{2mm}}c@{\hspace{2mm}}c@{}}
+\includegraphics[width=26.5mm]{img/renders/picto-p2000t-usb} &
+\includegraphics[width=26.5mm]{img/renders/picto-studio} &
+\includegraphics[width=26.5mm]{img/renders/picto-p2000t} \\[1mm]
+\fout & \goed & \goed
+\end{tabular}
 \end{center}
 
 \begin{letop}
@@ -36,17 +22,20 @@ aansluit. Steek de cartridge pas weer in de computer als de kabel los is.
 \end{letop}
 
 \begin{center}
+\begin{minipage}[c]{24mm}
 \begin{tikzpicture}[x=1mm, y=1mm]
-  \begin{scope}
-    \pictoaanuit
-    \node[font=\sffamily\bfseries\small, anchor=west] at (4,0.4) {UIT};
-  \end{scope}
-  \draw[pijl, line width=1pt] (17,0.3) -- (24,0.3);
-  \begin{scope}[shift={(29,-3.5)}, scale=0.55] \pictocartridge \end{scope}
-  \draw[line width=1pt, -{Triangle[length=2mm]}] (31.5,-6) -- (31.5,-10);
-  \draw[line width=1pt, -{Triangle[length=2mm]}] (34.5,-10) -- (34.5,-6);
-  \node at (50,0.3) {\goed};
+  \pictoaanuit
+  \node[font=\kopletter\small, anchor=west] at (3.6,0) {UIT};
+  \draw[pijl] (13,0) -- (21,0);
 \end{tikzpicture}
+\end{minipage}%
+\begin{minipage}[c]{34mm}
+\begin{tekening}{34mm}{renders/picto-insteken}
+  \draw[line width=1.4pt, {Triangle[length=2.6mm, width=2.4mm]}-{Triangle[length=2.6mm, width=2.4mm]},
+        shorten <=1.2mm, shorten >=0.4mm] (cart) -- (slot);
+\end{tekening}
+\end{minipage}\hspace{6mm}%
+\begin{minipage}[c]{6mm}\goed\end{minipage}
 \end{center}
 
 \begin{letop}

@@ -30,7 +30,7 @@ make tekeningen                   # all views
 python3 render/render.py omslag   # a single view
 ```
 
-`render/render.py` builds the scene from the enclosure and PCB exports of the OpenSCAD case project `p2000t-cartridges-openscad`, cartridge `multirom`. It runs `render/scene.py` in Blender. The views are rendered with Cycles, using the GPU through OptiX or CUDA when available. Freestyle draws the outlines.
+`render/render.py` builds the scene from the enclosure and PCB exports of the OpenSCAD case project `p2000t-cartridges-openscad`, cartridge `multirom`. It runs `render/scene.py` in Blender. The pictograms (`picto-*`) add the props of `render/props.py`: a stylised P2000T, a laptop and USB-C cables, built from boxes, around the same cartridge model. The views are rendered with Cycles, using the GPU through OptiX or CUDA when available. Freestyle draws the outlines.
 
 The case project must contain these exports:
 
@@ -54,3 +54,5 @@ The edge-connector traces are removed (only the J1 pads are kept), and the AVR I
 ## Replacing the Studio screenshot
 
 `img/studio.png` is a greyscale copy of the Studio screenshot. The numbered callouts on it are positioned by hand in `hoofdstukken/04-roms-schrijven.tex`, using `\coordinate` lines in units of the image width and height. A screenshot of a newer Studio needs these coordinates updated, and the version in the figure caption too.
+
+The laptop in the `picto-studio` pictogram shows the same screenshot: run `python3 render/render.py picto-studio` after replacing it.

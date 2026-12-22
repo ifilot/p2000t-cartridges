@@ -24,29 +24,23 @@ pc op de cartridge, maakt u een reservekopie en werkt u de firmware bij.
 
 \subsection{Zo werkt het}
 \begin{center}
-\begin{tikzpicture}[x=1mm, y=1mm]
-  % 1: pc -> cartridge
-  \begin{scope}[shift={(0,0)}]
-    \draw[line width=0.8pt, rounded corners=0.6mm, fill=white] (0,3) rectangle (14,13);
-    \draw[line width=0.8pt] (5,3) -- (4,0) -- (10,0) -- (9,3);
-    \node[font=\sffamily\bfseries\tiny] at (7,8) {Studio};
-    \draw[line width=0.8pt] (14,8) .. controls (19,8) and (18,4) .. (22,4);
-    \begin{scope}[shift={(23,-1)}, scale=0.75] \pictocartridge \end{scope}
-    \node[aanwijsnummer] at (2,17) {1};
-  \end{scope}
-  % 2: DIP
-  \begin{scope}[shift={(38,1.5)}]
-    \node[anchor=south west] at (0,0) {\dip[0.9]{0101}};
-    \node[aanwijsnummer] at (2,15.5) {2};
-  \end{scope}
-  % 3: in de P2000T
-  \begin{scope}[shift={(60,0)}]
-    \begin{scope}[shift={(3.4,5.5)}, scale=0.5] \pictocartridge \end{scope}
-    \draw[pijl, line width=1pt] (5.6,16.5) -- (5.6,12.5);
-    \begin{scope}[shift={(0,4.6)}, scale=0.75] \pictocomputer \end{scope}
-    \node[aanwijsnummer] at (-1,17) {3};
-  \end{scope}
+\begin{minipage}[c]{31mm}
+\begin{tekening}{31mm}{renders/picto-studio}
+  \node[aanwijsnummer] at (0.075,0.93) {1};
+\end{tekening}
+\end{minipage}\hfill
+\begin{minipage}[c]{16mm}\centering
+\begin{tikzpicture}
+  \node[inner sep=0pt] (d) {\dip[0.75]{0101}};
+  \node[aanwijsnummer, overlay] at ([xshift=-1mm, yshift=1mm]d.north west) {2};
 \end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{31mm}
+\begin{tekening}{31mm}{renders/picto-insteken}
+  \draw[pijl, shorten <=1.2mm, shorten >=0.4mm] (cart) -- (slot);
+  \node[aanwijsnummer] at (0.075,0.93) {3};
+\end{tekening}
+\end{minipage}
 \end{center}
 \begin{legenda}
   \item[1] Zet met Studio via USB-C maximaal zestien ROM's op de cartridge,
