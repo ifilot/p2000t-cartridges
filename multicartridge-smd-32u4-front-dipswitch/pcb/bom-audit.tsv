@@ -1,0 +1,33 @@
+References	Qty	Design value	Footprint	Schematic code	PCB code	BOM code	BOM part	BOM tier	Suggested code	Suggested part	Suggested tier	Review	JLCPCB listing
+C1, C11, C12, C13, C14, C15, C17, C19, C20, C23, C24, C25, C26, C27, C5, C6, C7, C8	18	0.1uF	0805	C28233	C28233	C28233	CL21B104KCFNNNE	Basic	C28233	CL21B104KCFNNNE	Basic		https://jlcpcb.com/partdetail/C28233
+C10, C16, C4	3	1uF	0805	C28323	C28323	C28323	CL21B105KBFNNNE	Basic	C28323	CL21B105KBFNNNE	Basic		https://jlcpcb.com/partdetail/C28323
+C18, C21	2	10uF	0805	C15850	C15850	C15850	CL21A106KAYNNNE	Basic	C15850	CL21A106KAYNNNE	Basic		https://jlcpcb.com/partdetail/C15850
+C2, C3	2	22pF	0805	C1804	C1804	C1804	CL21C220JBANNNC	Basic	C1804	CL21C220JBANNNC	Basic		https://jlcpcb.com/partdetail/C1804
+C22	1	4.7nF	0805	C1744	C1744	C1744	0805B472K500NT	Basic	C1744	0805B472K500NT	Basic		https://jlcpcb.com/partdetail/C1744
+C9	1	100uF	1206	C15008	C15008	C15008	CL31A107MQHNNNE	Basic	C15008	CL31A107MQHNNNE	Basic	6.3 V X5R timing capacitor. Effective capacitance affects reset duration.	https://jlcpcb.com/partdetail/C15008
+D1	1	SMF0.5A	D_SOD-123F	C20883113	C20883113	C20883113	SMF24CA	Extended				Hold. SMF0.5A is ambiguous. C20883113 is a 24 V bidirectional TVS on fused USB 5 V. Review SMF5.0A C19077497 for standoff, clamp and SOD-123FL fit. Pad 1 is cathode.	https://jlcpcb.com/partdetail/C20883113
+F1	1	SMD0805-100	0805	C22435710	C22435710	C22435710	SMD0805-100-12V	Extended	C22435710	SMD0805-100-12V	Extended	1 A hold, 12 V.	https://jlcpcb.com/partdetail/C22435710
+FB1	1	FerriteBead	0805	C1015	C1015	C1015	GZ2012D101TF	Basic	C1015	GZ2012D101TF	Basic	100 ohms at 100 MHz, rated 800 mA. F1 hold current is 1 A. Verify intended load.	https://jlcpcb.com/partdetail/C1015
+J1	1	P2000T_cartridge_edge	p2000t_cartridge_edge									PCB edge contacts. Exclude from placement.	
+J2	1	USB_C_Receptacle_USB2.0_16P	USB_C_Receptacle_HRO_TYPE-C-31-M-12						C165948	TYPE-C-31-M-12	Extended	HRO TYPE-C-31-M-12 matches footprint name. Assign if assembled by JLCPCB.	https://jlcpcb.com/partdetail/C165948
+J3	1	AVR-ISP-6	IDC-Header_2x03_P2.54mm_Vertical									Leave unpopulated per repository README. Exclude from placement.	
+Q1	1	2N7002	SOT-23	C8545	C8545	C8545	2N7002	Basic	C8545	2N7002	Basic		https://jlcpcb.com/partdetail/C8545
+R1, R12, R13, R14, R18, R19, R2, R21, R22, R23, R3, R4, R5	13	10k	0805	C17414	C17414	C17414	0805W8F1002T5E	Basic	C17414	0805W8F1002T5E	Basic		https://jlcpcb.com/partdetail/C17414
+R11	1	47k	0805	C17713	C17713	C17713	0805W8F4702T5E	Basic	C17713	0805W8F4702T5E	Basic		https://jlcpcb.com/partdetail/C17713
+R15, R17	2	5.1k	0805	C27834	C27834	C27834	0805W8F5101T5E	Basic	C27834	0805W8F5101T5E	Basic		https://jlcpcb.com/partdetail/C27834
+R16	1	33k	0805	C17633	C17414	C17414	0805W8F1002T5E	Basic	C17633	0805W8F3302T5E	Basic	PCB and BOM specify 10k. Schematic code is correct. With R18 at 10k the nominal TPS2116 threshold changes from 2.0 V to 4.3 V when corrected.	https://jlcpcb.com/partdetail/C17633
+R20	1	1M	0805	C27834	C27834	C27834	0805W8F5101T5E	Basic	C17514	0805W8F1004T5E	Basic	All files specify 5.1k for the 1M shield resistor.	https://jlcpcb.com/partdetail/C17514
+R24, R25, R26	3	100k	0805	C17514	C17414	C17414	0805W8F1002T5E	Basic	C149504	0805W8F1003T5E	Basic	PCB and BOM specify 10k. Schematic code specifies 1M. Use 100k for all three pull-downs.	https://jlcpcb.com/partdetail/C149504
+R6, R7	2	22	0805	C17561	C17561	C17561	0805W8F220JT5E	Basic	C17561	0805W8F220JT5E	Basic		https://jlcpcb.com/partdetail/C17561
+SW1	1	DIP	SW_DIP_SPSTx04_Slide_9.78x12.34mm_W7.62mm_P2.54mm									Through-hole front DIP switch. Check enclosure fit.	
+SW2	1	Soft Reset	SW_PUSH_6mm									Through-hole front pushbutton. Check actuator height.	
+U1	1	74HC00	SOIC-14_3.9x8.7mm_P1.27mm	C5586	C5586	C5586	74HC00D,653	Extended	C5586	74HC00D,653	Extended		https://jlcpcb.com/partdetail/C5586
+U10	1	74HC32	SOIC-14_3.9x8.7mm_P1.27mm	C5632	C5632	C5632	74HC32D,653	Extended	C5632	74HC32D,653	Extended		https://jlcpcb.com/partdetail/C5632
+U11	1	TPS2116DRL	SOT-583-8	C3235557	C3235557	C3235557	TPS2116DRLR	Extended	C3235557	TPS2116DRLR	Extended		https://jlcpcb.com/partdetail/C3235557
+U12	1	USBLC6-2SC6	SOT-23-6	C2687116	C2687116	C2687116	USBLC6-2SC6	Extended	C2687116	USBLC6-2SC6	Extended	UMW part. Schematic datasheet links to ST. If ST is required, review C7519 (Extended).	https://jlcpcb.com/partdetail/C2687116
+U2	1	SST39SF020	PLCC-32_THT-Socket									Source PLCC-32 through-hole socket and SST39SF020 flash separately.	
+U3	1	ATmega32U4-A	TQFP-44_10x10mm_P0.8mm	C44854	C44854	C44854	ATMEGA32U4-AU	Extended	C44854	ATMEGA32U4-AU	Extended		https://jlcpcb.com/partdetail/C44854
+U4, U5	2	74HC157	SOIC-16_3.9x9.9mm_P1.27mm	C5609	C5609	C5609	74HC157D,653	Extended	C5609	74HC157D,653	Extended		https://jlcpcb.com/partdetail/C5609
+U6, U7, U8	3	74HC573	SOIC-20W_7.5x12.8mm_P1.27mm	C5608	C5608	C5608	74HC573D,653	Extended	C5608	74HC573D,653	Extended		https://jlcpcb.com/partdetail/C5608
+U9	1	74HC123	SOIC-16_3.9x9.9mm_P1.27mm	C5597	C5597	C5597	74HC123D,653	Extended	C5597	74HC123D,653	Extended		https://jlcpcb.com/partdetail/C5597
+Y1	1	16MHz	Crystal_HC49-U_Vertical									Through-hole HC49-U. Verify load capacitance with C2 and C3 before sourcing.	

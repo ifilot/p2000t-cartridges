@@ -9900,7 +9900,7 @@
 		)
 		(uuid "76138dbd-9d9b-4e01-98ee-49a0d7ceeb47")
 	)
-	(text "The SST39SF020 or SST39SF010\ncan also be used though at the\nexpense of fewer banks being\navailable."
+	(text "U2 pin 1 is grounded.\nOn SST39SF040, A18 is low.\nOnly the lower 256 KiB\n(16 banks) are accessible."
 		(exclude_from_sim no)
 		(at 17.78 41.91 0)
 		(effects
@@ -10301,9 +10301,15 @@
 		(at 198.12 58.42)
 		(uuid "c5b0c6cb-9521-4b72-ac0b-3c2d0318fbc4")
 	)
-	(no_connect
-		(at 41.91 88.9)
-		(uuid "d32f3745-48e6-46b7-8481-acd90a93a24f")
+	(wire
+		(pts
+			(xy 38.1 88.9) (xy 41.91 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4e6773d9-dd13-46f7-a1fe-6b7871d448be")
 	)
 	(no_connect
 		(at 130.81 139.7)
@@ -26286,6 +26292,84 @@
 			(project "multicartridge-smd-32u4-front-dipswitch"
 				(path "/740cd481-e367-42b6-a158-24c759a7a91a"
 					(reference "#PWR020")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 38.1 88.9 270)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "edfe5029-23f2-4cb3-8847-58b328508cc4")
+		(property "Reference" "#PWR057"
+			(at 31.75 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 34.8488 89.027 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" ""
+			(at 38.1 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 38.1 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 38.1 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3cf8c716-371b-47b9-a822-beff7202e2e3")
+		)
+		(instances
+			(project "multicartridge-smd-32u4-front-dipswitch"
+				(path "/740cd481-e367-42b6-a158-24c759a7a91a"
+					(reference "#PWR057")
 					(unit 1)
 				)
 			)
